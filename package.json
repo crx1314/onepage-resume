@@ -1,0 +1,28 @@
+{
+  "name": "onepage-resume",
+  "version": "1.0.0",
+  "private": true,
+  "description": "一页简历 OnePage Resume — 单文件、零依赖、完全离线的 A4 简历排版与分页工具，打印即 PDF",
+  "license": "MIT",
+  "keywords": [
+    "resume",
+    "cv",
+    "resume-builder",
+    "a4",
+    "pdf",
+    "typesetting",
+    "offline",
+    "single-file",
+    "privacy",
+    "vanilla-js"
+  ],
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "serve": "python3 -m http.server 8080",
+    "test:e2e": "python3 tests/e2e.py",
+    "screenshots": "python3 tests/screenshots.py"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

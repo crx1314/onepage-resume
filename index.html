@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; font-src 'self' data:; media-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d12">
+<meta name="description" content="一页简历 OnePage Resume：单文件、零依赖、100% 离线的简历排版工具。3 套 ATS 友好模板、A4 实时分页、打印即 PDF，不登录、不付费、不加水印。">
+<title>一页简历 OnePage Resume · 不登录、不付费、无水印的简历排版台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230a0d12'/%3E%3Crect x='13' y='9' width='38' height='46' fill='%23fffdf7'/%3E%3Cpath d='M20 21h24M20 29h17M20 37h24M20 45h13' stroke='%231e49c8' stroke-width='4'/%3E%3Crect x='38' y='9' width='13' height='13' fill='%23ff7a45'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0a0d12; --bg-2:#0d1219; --panel:#10151d; --panel-2:#151c27; --panel-3:#1a2230;
+    --line:rgba(173,196,255,.17); --line-soft:rgba(173,196,255,.09); --line-strong:rgba(173,196,255,.33);
+    --ink:#eef2f8; --muted:#93a0b5; --dim:#637086;
+    --blue:#6f8fff; --blue-deep:#1e49c8; --blue-soft:rgba(111,143,255,.13);
+    --orange:#ff7a45; --orange-ink:#1c0c04; --green:#73dfa9; --amber:#ffbd59; --red:#ff6b6b;
+    --paper:#fffdf7; --paper-ink:#17191c; --paper-muted:#5b626c;
+    --mono:"Cascadia Mono","JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --sans:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",SimSun,Georgia,"Times New Roman",serif;
+    --display:"Arial Black","Segoe UI Black","PingFang SC","Microsoft YaHei",sans-serif;
+    --wrap:min(1320px, calc(100vw - 56px));
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+    background-image:
+      radial-gradient(900px 520px at 92% -10%, rgba(76,112,255,.16), transparent 62%),
+      radial-gradient(720px 480px at -6% 16%, rgba(255,122,69,.055), transparent 65%),
+      linear-gradient(rgba(173,196,255,.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(173,196,255,.032) 1px, transparent 1px);
+    background-size:auto,auto,32px 32px,32px 32px; background-attachment:fixed;
+  }
+  body::before{content:""; position:fixed; inset:0; z-index:100; pointer-events:none; opacity:.045; mix-blend-mode:screen; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.75'/%3E%3C/svg%3E")}
+  ::selection{background:var(--blue); color:#070b18}
+  button,input,textarea{font:inherit}
+  button{color:inherit; cursor:pointer}
+  button:disabled{cursor:not-allowed}
+  a{color:inherit}
+  [hidden]{display:none !important}
+  :focus-visible{outline:2px solid var(--blue); outline-offset:2px}
+  svg{display:block}
+  .wrap{width:var(--wrap); margin-inline:auto}
+  .kicker{display:inline-block; font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:var(--blue); text-transform:uppercase}
+  .top-rule{height:4px; background:linear-gradient(90deg, var(--blue-deep) 0 34%, var(--orange) 34% 42%, rgba(173,196,255,.35) 42% 100%)}
+
+  /* ---------- masthead ---------- */
+  .masthead{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding:22px 0 16px}
+  .brand-block{min-width:0}
+  .brand{display:inline-flex; align-items:center; gap:12px; text-decoration:none}
+  .brand-mark{width:42px; height:42px; flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--paper); color:var(--paper-ink); line-height:.85; transform:rotate(-2.5deg); box-shadow:4px 4px 0 var(--blue-deep); font-family:var(--display); font-weight:900; font-size:18px; letter-spacing:-.05em; position:relative}
+  .brand-mark small{font-family:var(--mono); font-size:8px; letter-spacing:.08em; font-weight:700; color:var(--blue-deep); margin-top:2px}
+  .brand-copy{display:flex; flex-direction:column; line-height:1.15}
+  .brand-copy strong{font-size:23px; font-weight:900; letter-spacing:-.01em}
+  .brand-copy small{font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; color:var(--muted); margin-top:5px}
+  .brand-tag{margin:12px 0 0; font-family:var(--serif); font-size:17px; font-weight:700; letter-spacing:.02em; color:#dce4f3}
+  .brand-tag em{font-style:normal; color:var(--paper-ink); background:var(--orange); padding:0 5px; margin:0 1px; display:inline-block; transform:rotate(-1.4deg)}
+  .brand-tag span{font-family:var(--sans); font-size:11.5px; font-weight:500; color:var(--muted); margin-left:9px; letter-spacing:.02em}
+  .mast-links{display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:2px 6px; font-family:var(--mono); font-size:11px; color:var(--muted); padding-bottom:3px}
+  .link-btn{border:0; background:transparent; padding:5px 7px; color:var(--muted); font-family:var(--mono); font-size:11px; border-bottom:1px solid transparent}
+  .link-btn:hover{color:var(--ink); border-color:var(--blue)}
+  .mast-links a{text-decoration:none; padding:5px 7px; border-bottom:1px solid var(--line-strong); color:#c2cde2}
+  .mast-links a:hover{color:var(--blue); border-color:var(--blue)}
+  .mast-links .sep{color:var(--dim); margin:0 2px}
+
+  .ticker{display:flex; align-items:center; gap:14px; background:var(--blue-deep); color:#f6f8ff; padding:8px 12px; margin-bottom:16px; overflow:hidden}
+  .ticker-lead{flex:none; background:#f6f8ff; color:#14235d; font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.1em; padding:2px 7px}
+  .ticker ul{list-style:none; display:flex; flex-wrap:wrap; gap:4px 0; margin:0; padding:0; font-family:var(--mono); font-size:10.5px; letter-spacing:.03em}
+  .ticker li{white-space:nowrap}
+  .ticker li + li::before{content:"/"; margin:0 9px; opacity:.5}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex; align-items:center; flex-wrap:wrap; gap:10px 22px; padding:11px 16px 12px; background:linear-gradient(180deg, rgba(21,28,39,.97), rgba(16,21,29,.97)); border:1px solid var(--line); border-top:2px solid var(--blue); position:sticky; top:0; z-index:40; box-shadow:0 12px 32px rgba(3,6,12,.45); backdrop-filter:blur(9px)}
+  .tool-group{display:flex; flex-direction:column; gap:5px; min-width:0}
+  .tool-label{font-family:var(--mono); font-size:9px; letter-spacing:.11em; color:var(--dim); line-height:1}
+  .tpl-seg{display:flex; gap:4px}
+  .tpl-btn{display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; height:40px; padding:0 10px; border:1px solid var(--line-soft); background:rgba(0,0,0,.22); color:#c4cee0; text-align:left; transition:all .14s ease}
+  .tpl-btn strong{font-size:12.5px; font-weight:700; line-height:1.15}
+  .tpl-btn small{font-family:var(--mono); font-size:8.5px; color:var(--dim); letter-spacing:.04em; line-height:1.1}
+  .tpl-btn:hover{border-color:var(--line-strong); color:var(--ink)}
+  .tpl-btn[aria-pressed="true"]{background:var(--blue-soft); border-color:var(--blue); color:var(--ink); box-shadow:inset 0 -2px 0 var(--blue)}
+  .tpl-btn[aria-pressed="true"] small{color:var(--blue)}
+  .swatches{display:flex; gap:4px}
+  .swatch{display:inline-flex; align-items:center; gap:5px; height:32px; padding:0 7px 0 5px; border:1px solid var(--line-soft); background:rgba(0,0,0,.2); color:var(--muted); font-size:10.5px; font-family:var(--sans); transition:all .14s ease}
+  .swatch i{display:block; width:15px; height:15px; flex:none; border:1px solid rgba(255,255,255,.35); border-radius:50%}
+  .swatch:hover{border-color:var(--line-strong); color:var(--ink)}
+  .swatch[aria-pressed="true"]{border-color:var(--ink); color:var(--ink); background:rgba(255,255,255,.05)}
+  .density-seg{display:flex; gap:3px}
+  .density-seg button{height:32px; padding:0 11px; border:1px solid var(--line-soft); background:rgba(0,0,0,.2); color:#bfc9dc; font-size:11.5px; transition:all .14s ease}
+  .density-seg button:hover{border-color:var(--line-strong); color:var(--ink)}
+  .density-seg button[aria-pressed="true"]{background:var(--ink); color:#10141b; border-color:var(--ink); font-weight:700}
+  .tool-end{margin-left:auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .page-badge{display:flex; flex-direction:column; justify-content:center; gap:1px; height:42px; padding:0 12px; border:1px solid var(--line); background:rgba(0,0,0,.22); min-width:138px; line-height:1.15}
+  .page-badge span{font-family:var(--mono); font-size:8.5px; letter-spacing:.1em; color:var(--dim)}
+  .page-badge strong{font-size:12px; font-weight:700; color:var(--ink); white-space:nowrap}
+  .page-badge[data-tone="good"] strong{color:var(--green)}
+  .page-badge[data-tone="warn"]{border-color:rgba(255,189,89,.6)}
+  .page-badge[data-tone="warn"] strong{color:var(--amber)}
+  .page-badge[data-tone="idle"] strong{color:var(--muted)}
+  .btn-print{display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 16px; border:1px solid var(--orange); background:var(--orange); color:var(--orange-ink); font-weight:800; font-size:13.5px; box-shadow:4px 4px 0 rgba(255,122,69,.22); transition:transform .14s ease, box-shadow .14s ease; white-space:nowrap}
+  .btn-print:hover{transform:translate(-2px,-2px); box-shadow:6px 6px 0 rgba(255,122,69,.28)}
+  .btn-print:active{transform:translate(0,0)}
+  .print-hint{display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; margin:9px 2px 0; font-size:11.5px; color:var(--muted); line-height:1.6}
+  .print-hint > span{font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; color:var(--orange); border:1px solid rgba(255,122,69,.45); padding:1px 6px; white-space:nowrap}
+  .print-hint strong{color:#dbe4f5; font-weight:700}
+
+  /* ---------- mobile tabs ---------- */
+  .mobile-tabs{display:none}
+
+  /* ---------- workspace ---------- */
+  .workspace{display:grid; grid-template-columns:480px minmax(0,1fr); gap:28px; align-items:start; margin-top:18px}
+  .editor-pane{min-width:0}
+  .editor-head{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; padding:4px 2px 12px}
+  .editor-head h2, .proof-head h2{margin:2px 0 0; font-size:19px; font-weight:900; letter-spacing:-.02em; line-height:1.2}
+  .editor-head p{margin:0; max-width:238px; text-align:right; font-size:11px; line-height:1.6; color:var(--dim)}
+  .sec-list{display:flex; flex-direction:column; gap:8px}
+  .sec{border:1px solid var(--line); background:linear-gradient(180deg, rgba(21,28,39,.88), rgba(16,21,29,.92)); transition:border-color .16s ease}
+  .sec.is-open{border-color:var(--line-strong); background:linear-gradient(180deg, rgba(23,31,44,.95), rgba(15,21,30,.96))}
+  .sec-head{display:flex; align-items:center; gap:10px; width:100%; padding:12px 13px; border:0; background:transparent; text-align:left}
+  .sec.is-open .sec-head{border-bottom:1px solid var(--line-soft)}
+  .sec-no{display:inline-grid; place-items:center; flex:none; min-width:25px; height:20px; padding:0 4px; background:var(--blue-soft); color:var(--blue); font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.02em; border:1px solid rgba(111,143,255,.3)}
+  .sec.is-open .sec-no{background:var(--blue); color:#081026; border-color:var(--blue)}
+  .sec-title{flex:1; min-width:0; font-size:13.5px; font-weight:700; color:var(--ink); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .sec-title small{font-family:var(--mono); font-size:9px; font-weight:500; letter-spacing:.1em; color:var(--dim); margin-left:7px}
+  .sec-count{font-family:var(--mono); font-size:10px; color:var(--muted); white-space:nowrap}
+  .sec-caret{position:relative; flex:none; width:18px; height:18px; border:1px solid var(--line); background:rgba(0,0,0,.2)}
+  .sec-caret::before,.sec-caret::after{content:""; position:absolute; left:50%; top:50%; background:var(--muted); transform:translate(-50%,-50%); transition:transform .16s ease, opacity .16s ease}
+  .sec-caret::before{width:8px; height:1.5px}
+  .sec-caret::after{width:1.5px; height:8px}
+  .sec.is-open .sec-caret::before{background:var(--blue)}
+  .sec.is-open .sec-caret::after{background:var(--blue); transform:translate(-50%,-50%) rotate(90deg); opacity:0}
+  .sec-body{padding:13px}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px 11px}
+  .fld{display:flex; flex-direction:column; gap:4px; min-width:0}
+  .fld.full{grid-column:1 / -1}
+  .fld > span{font-size:10.5px; color:var(--muted); line-height:1.3; letter-spacing:.02em}
+  .fld input[type="text"], .fld textarea{width:100%; border:1px solid var(--line-soft); background:#090d13; color:var(--ink); padding:8px 10px; font-size:13px; line-height:1.55; border-radius:0; transition:border-color .14s ease, box-shadow .14s ease; outline:0}
+  .fld input[type="text"]{height:37px}
+  .fld textarea{min-height:88px; resize:vertical; display:block}
+  .fld input::placeholder, .fld textarea::placeholder{color:#4f5b6f}
+  .fld input[type="text"]:focus, .fld textarea:focus{border-color:var(--blue); box-shadow:0 0 0 2px rgba(111,143,255,.16)}
+  .entry{border:1px dashed var(--line); border-left:2px solid rgba(111,143,255,.6); background:rgba(0,0,0,.18); padding:10px 10px 11px; margin-bottom:10px}
+  .entry-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
+  .entry-tag{font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; color:var(--dim)}
+  .entry-tools{display:flex; align-items:center; gap:4px}
+  .entry-tools button{height:25px; min-width:27px; padding:0 6px; border:1px solid var(--line-soft); background:transparent; color:var(--muted); font-family:var(--mono); font-size:10.5px; line-height:1}
+  .entry-tools button:hover:not(:disabled){border-color:var(--blue); color:var(--blue)}
+  .entry-tools button.danger:hover:not(:disabled){border-color:var(--red); color:var(--red)}
+  .entry-tools button:disabled{opacity:.28}
+  .add-btn{width:100%; height:37px; border:1px dashed var(--line-strong); background:rgba(111,143,255,.035); color:var(--blue); font-size:12px; font-weight:600; letter-spacing:.01em; transition:all .14s ease}
+  .add-btn:hover{background:var(--blue-soft); border-color:var(--blue)}
+  .sec-help{margin:9px 0 0; font-size:11px; line-height:1.65; color:var(--dim)}
+  .photo-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:2px; padding:9px 10px; border:1px solid var(--line-soft); background:rgba(0,0,0,.16)}
+  .photo-thumb{width:40px; height:50px; object-fit:cover; border:1px solid var(--line-strong); background:#fff; flex:none}
+  .photo-placeholder{width:40px; height:50px; flex:none; display:grid; place-items:center; border:1px dashed var(--line); color:var(--dim); font-family:var(--serif); font-size:15px; background:rgba(0,0,0,.2)}
+  .photo-actions{display:flex; flex-direction:column; gap:6px; min-width:0}
+  .photo-btns{display:flex; gap:5px; flex-wrap:wrap}
+  .mini-btn{height:29px; padding:0 9px; border:1px solid var(--line); background:rgba(0,0,0,.2); color:#c6d0e2; font-size:11.5px; transition:all .14s ease}
+  .mini-btn:hover:not(:disabled){border-color:var(--blue); color:var(--blue)}
+  .mini-btn.danger:hover:not(:disabled){border-color:var(--red); color:var(--red)}
+  .mini-btn:disabled{opacity:.35}
+  .check{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); cursor:pointer; user-select:none}
+  .check input{accent-color:var(--blue); width:14px; height:14px; margin:0}
+  .editor-end{margin:4px 2px 0; font-family:var(--mono); font-size:10.5px; line-height:1.7; color:var(--dim)}
+
+  /* ---------- preview pane ---------- */
+  .preview-pane{position:sticky; top:88px; align-self:start; min-width:0; border:1px solid var(--line); background:var(--panel); overflow:hidden; box-shadow:0 18px 46px rgba(3,6,12,.35)}
+  .proof-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; padding:12px 16px 11px; border-bottom:1px solid var(--line-soft); background:linear-gradient(180deg, rgba(21,28,39,.96), rgba(15,20,28,.96))}
+  .proof-head h2{font-size:17px}
+  .proof-head p{margin:0; max-width:330px; text-align:right; font-size:11px; line-height:1.55; color:var(--muted)}
+  .preview-stage{
+    padding:18px 16px 28px; text-align:center; overflow:auto; max-height:calc(100vh - 196px);
+    background-color:#090e15;
+    background-image:radial-gradient(720px 420px at 16% 4%, rgba(72,108,255,.16), transparent 60%), linear-gradient(rgba(160,190,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(160,190,255,.045) 1px, transparent 1px);
+    background-size:auto,24px 24px,24px 24px; scrollbar-color:rgba(111,143,255,.45) transparent;
+  }
+  .paper-stack{display:inline-flex; flex-direction:column; align-items:stretch; text-align:left; zoom:1}
+  .sheet-wrap{width:210mm}
+  .sheet-wrap + .sheet-wrap{margin-top:22px}
+  .sheet-cap{display:flex; justify-content:space-between; align-items:center; width:210mm; margin-bottom:6px; font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase}
+  .sheet-cap span:last-child{color:var(--blue)}
+  .paper-page{width:210mm; height:297mm; padding:14mm 15mm; background:var(--paper); color:var(--paper-ink); box-shadow:0 22px 54px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06); overflow:hidden; position:relative; text-align:left; box-sizing:border-box}
+  .r-empty{height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-bottom:20mm; font-family:var(--sans); color:#8b8f95}
+  .r-empty-no{font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:var(--blue-deep); margin-bottom:5mm}
+  .r-empty h3{margin:0; font-size:24pt; line-height:1.25; letter-spacing:-.02em; color:#24282e; font-weight:900}
+  .r-empty p{margin:4mm 0 0; font-size:10pt; line-height:1.8; color:#7a7f87}
+  .r-empty-line{width:42mm; height:.5mm; background:var(--orange); margin-top:7mm}
+
+  /* ---------- resume document (shared by pages + hidden measurer) ---------- */
+  .resume{
+    --accent:#1e49c8;
+    --r-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+    --r-serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",SimSun,Georgia,"Times New Roman",serif;
+    --r-mono:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    font-family:var(--r-sans); color:var(--paper-ink); font-size:10pt; line-height:1.52; letter-spacing:.005em;
+    --head-pb:4.4mm; --sec-pt:4.2mm; --sec-pb:1.9mm; --entry-gap:2.9mm; --bullet-gap:.9mm;
+    -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .resume[data-density="relaxed"]{font-size:10.5pt; line-height:1.64; --head-pb:5.2mm; --sec-pt:5mm; --sec-pb:2.3mm; --entry-gap:3.7mm; --bullet-gap:1.2mm}
+  .resume[data-density="compact"]{font-size:9.4pt; line-height:1.42; --head-pb:3mm; --sec-pt:3mm; --sec-pb:1.2mm; --entry-gap:2mm; --bullet-gap:.55mm}
+  .resume .blk{box-sizing:border-box}
+  .resume .blk-head{padding-bottom:var(--head-pb)}
+  .resume .blk-heading{padding-top:var(--sec-pt); padding-bottom:var(--sec-pb)}
+  .resume .blk-head + .blk-heading{padding-top:0}
+  .resume .blk-entry, .resume .blk-skills, .resume .blk-plain{padding-bottom:var(--entry-gap)}
+  .resume h1, .resume h2, .resume p, .resume ul{margin:0}
+  .resume a{color:inherit; text-decoration:none}
+  .resume .r-head-main{flex:1; min-width:0}
+  .resume .r-photo{width:21mm; height:27mm; object-fit:cover; flex:none; border:.3mm solid rgba(23,25,28,.3); background:#fff}
+  .resume .r-contact{list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; padding:0; font-size:8.6pt; color:#454c56; line-height:1.55}
+  .resume .r-contact li{display:inline-flex; align-items:baseline; white-space:nowrap; max-width:100%; overflow-wrap:anywhere}
+  .resume .r-contact li + li::before{content:"·"; margin:0 2mm; color:#a2a8b1}
+  .resume .r-sec-title{display:flex; align-items:center; gap:2.2mm; color:#13161a}
+  .resume .r-sec-name{display:inline}
+  .resume .r-entry-top{display:flex; justify-content:space-between; align-items:baseline; gap:5mm}
+  .resume .r-entry-title{min-width:0}
+  .resume .r-entry-title strong{font-weight:800}
+  .resume .r-entry-meta{display:flex; flex:none; font-variant-numeric:tabular-nums}
+  .resume .r-entry-meta span + span::before{content:"·"; margin:0 1.5mm; color:#a4aab3; font-weight:400}
+  .resume .r-bullets{list-style:none; padding:0; margin:1.3mm 0 0}
+  .resume .r-bullets li{position:relative; padding-left:3.3mm; margin:0 0 var(--bullet-gap)}
+  .resume .r-bullets li:last-child{margin-bottom:0}
+  .resume .r-summary{margin:0; color:#2d323a; white-space:pre-wrap; overflow-wrap:anywhere}
+  .resume .r-entry-note{margin:1.1mm 0 0; color:#3f4650}
+  .resume .r-skills{display:flex; flex-direction:column; gap:1mm}
+  .resume .r-skill{display:grid; grid-template-columns:21mm minmax(0,1fr); column-gap:3mm; align-items:baseline}
+  .resume .r-skill strong{font-weight:800; color:#1c2025}
+  .resume .r-skill span{color:#333941; overflow-wrap:anywhere}
+  .resume .r-extra{display:flex; flex-wrap:wrap; align-items:baseline; gap:.6mm 3mm; color:#333941}
+  .resume .r-extra strong{color:#1b1f24; font-weight:800}
+
+  /* modern (default) */
+  .resume[data-template="modern"] .r-head{display:flex; justify-content:space-between; align-items:flex-start; gap:6mm}
+  .resume[data-template="modern"] .r-name{font-family:var(--r-sans); font-size:25pt; font-weight:900; letter-spacing:-.035em; line-height:1.04; color:#101216}
+  .resume[data-template="modern"] .r-role{margin-top:1.2mm; font-size:10.8pt; font-weight:700; color:var(--accent); letter-spacing:.01em}
+  .resume[data-template="modern"] .r-contact{margin-top:2.3mm}
+  .resume[data-template="modern"] .r-sec-title{font-size:10.6pt; font-weight:800; letter-spacing:.08em}
+  .resume[data-template="modern"] .r-sec-title::before{content:""; flex:none; width:2.4mm; height:3.8mm; background:var(--accent)}
+  .resume[data-template="modern"] .r-sec-title::after{content:""; flex:1; height:0; border-top:.35mm solid rgba(23,25,28,.16)}
+  .resume[data-template="modern"] .r-sec-idx{display:none}
+  .resume[data-template="modern"] .r-entry-title strong{font-size:10.6pt; color:#121418}
+  .resume[data-template="modern"] .r-entry-role{margin-left:2.2mm; color:#454c56; font-size:9.4pt; font-weight:600}
+  .resume[data-template="modern"] .r-entry-role::before{content:"/"; color:var(--accent); font-weight:400; margin-right:1.4mm}
+  .resume[data-template="modern"] .r-entry-meta{font-size:8.6pt; color:#5e6570; white-space:nowrap}
+  .resume[data-template="modern"] .r-entry-meta span:first-child{color:var(--accent); font-weight:700}
+  .resume[data-template="modern"] .r-bullets li::before{content:""; position:absolute; left:0; top:.62em; width:1.15mm; height:1.15mm; border-radius:50%; background:var(--accent)}
+
+  /* classic */
+  .resume[data-template="classic"]{font-family:var(--r-serif); font-size:10pt; letter-spacing:.015em}
+  .resume[data-template="classic"] .r-head{position:relative; display:block; text-align:center}
+  .resume[data-template="classic"] .r-head-main{display:flex; flex-direction:column; align-items:center}
+  .resume[data-template="classic"] .r-photo{position:absolute; top:0; right:0; width:20mm; height:26mm}
+  .resume[data-template="classic"] .r-name{font-family:var(--r-serif); font-size:23pt; font-weight:700; letter-spacing:.2em; text-indent:.2em; line-height:1.2; color:#131518}
+  .resume[data-template="classic"] .r-role{margin-top:1.2mm; font-size:9.8pt; letter-spacing:.12em; color:#3c424b}
+  .resume[data-template="classic"] .r-contact{justify-content:center; margin-top:2.2mm; font-size:8.6pt; color:#454c55}
+  .resume[data-template="classic"] .r-contact li + li::before{content:"|"; margin:0 2.2mm; color:var(--accent)}
+  .resume[data-template="classic"] .r-sec-title{gap:3.2mm; font-size:10.6pt; font-weight:700; letter-spacing:.2em; color:#14171b}
+  .resume[data-template="classic"] .r-sec-title::before, .resume[data-template="classic"] .r-sec-title::after{content:""; flex:1; height:0; border-top:.45mm solid var(--accent); opacity:.72}
+  .resume[data-template="classic"] .r-sec-idx{display:none}
+  .resume[data-template="classic"] .r-entry-title strong{font-size:10.4pt; color:#131518}
+  .resume[data-template="classic"] .r-entry-role{margin-left:1.8mm; font-size:9.5pt; color:#3d434c; font-style:italic}
+  .resume[data-template="classic"] .r-entry-role::before{content:"／"; font-style:normal; color:var(--accent); margin-right:1mm}
+  .resume[data-template="classic"] .r-entry-meta{font-size:8.7pt; color:#505760; white-space:nowrap}
+  .resume[data-template="classic"] .r-entry-meta span:first-child{color:var(--accent); font-weight:700}
+  .resume[data-template="classic"] .r-bullets li{padding-left:3.6mm}
+  .resume[data-template="classic"] .r-bullets li::before{content:""; position:absolute; left:.4mm; top:.55em; width:1.25mm; height:1.25mm; background:var(--accent); transform:rotate(45deg)}
+  .resume[data-template="classic"] .r-skills{font-size:9.6pt}
+  .resume[data-template="classic"] .r-skill{grid-template-columns:22mm minmax(0,1fr); column-gap:3.5mm}
+
+  /* grid */
+  .resume[data-template="grid"]{font-size:9.8pt; line-height:1.48}
+  .resume[data-template="grid"] .r-head{display:flex; justify-content:space-between; align-items:flex-end; gap:5mm; border-top:1.15mm solid var(--accent); padding-top:3.2mm}
+  .resume[data-template="grid"] .r-name{font-family:var(--r-sans); font-size:24pt; font-weight:900; letter-spacing:-.04em; line-height:1; color:#111418}
+  .resume[data-template="grid"] .r-role{margin-top:1.7mm; font-family:var(--r-mono); font-size:9pt; font-weight:700; color:var(--accent); letter-spacing:.01em}
+  .resume[data-template="grid"] .r-contact{margin-top:2.2mm; font-family:var(--r-mono); font-size:7.9pt; color:#424953}
+  .resume[data-template="grid"] .r-contact li + li::before{content:"/"; margin:0 1.8mm; color:#9aa1ab}
+  .resume[data-template="grid"] .r-sec-title{align-items:baseline; gap:2mm; padding-top:1.4mm; border-top:.5mm solid #17191c; font-size:9.3pt; font-weight:800; letter-spacing:.07em}
+  .resume[data-template="grid"] .r-sec-idx{display:inline; font-family:var(--r-mono); font-size:8pt; color:var(--accent); letter-spacing:.02em; font-weight:700}
+  .resume[data-template="grid"] .r-sec-name::before{content:"/"; color:#a4aab2; font-weight:400; margin-right:1.8mm}
+  .resume[data-template="grid"] .blk-plain{padding-left:35mm}
+  .resume[data-template="grid"] .r-entry{display:grid; grid-template-columns:30mm minmax(0,1fr); column-gap:5mm; align-items:start}
+  .resume[data-template="grid"] .r-entry-top{display:contents}
+  .resume[data-template="grid"] .r-entry-meta{grid-column:1; grid-row:1; flex-direction:column; gap:.55mm; font-family:var(--r-mono); font-size:7.7pt; color:#555c66; white-space:normal; overflow-wrap:anywhere}
+  .resume[data-template="grid"] .r-entry-meta span:first-child{color:var(--accent); font-weight:700}
+  .resume[data-template="grid"] .r-entry-meta span + span::before{content:""; margin:0}
+  .resume[data-template="grid"] .r-entry-title{grid-column:2; grid-row:1; min-width:0}
+  .resume[data-template="grid"] .r-entry-title strong{display:block; font-size:10.4pt; color:#121519}
+  .resume[data-template="grid"] .r-entry-role{display:block; margin-top:.25mm; font-size:8.8pt; color:#4c535d; font-weight:500}
+  .resume[data-template="grid"] .r-entry-role::before{content:""; display:none}
+  .resume[data-template="grid"] .r-entry-main{grid-column:2; grid-row:2; min-width:0}
+  .resume[data-template="grid"] .r-bullets{margin-top:1.1mm}
+  .resume[data-template="grid"] .r-bullets li{padding-left:3mm}
+  .resume[data-template="grid"] .r-bullets li::before{content:"›"; position:absolute; left:.1mm; top:-.02em; color:var(--accent); font-weight:800; font-size:10.5pt}
+  .resume[data-template="grid"] .r-skills{gap:1.1mm}
+  .resume[data-template="grid"] .r-skill{grid-template-columns:30mm minmax(0,1fr); column-gap:5mm}
+  .resume[data-template="grid"] .r-skill strong{font-family:var(--r-mono); font-size:8.1pt; color:#3d444e; letter-spacing:.01em}
+  .resume[data-template="grid"] .r-entry > .r-extra{grid-column:2; min-width:0}
+  .resume[data-template="grid"] .r-extra{display:grid; grid-template-columns:30mm minmax(0,1fr); column-gap:5mm; align-items:baseline}
+  .resume[data-template="grid"] .r-extra strong{font-family:var(--r-mono); font-size:8.4pt; color:#3d444e}
+
+  #measureHost{position:fixed; left:-10000px; top:0; width:180mm; visibility:hidden; pointer-events:none; z-index:-1}
+
+  /* ---------- footer / toast ---------- */
+  .site-foot{margin-top:40px; border-top:1px solid var(--line); padding:18px 0 34px; display:flex; justify-content:space-between; align-items:flex-start; gap:24px; font-size:11.5px; color:var(--dim); line-height:1.75}
+  .site-foot strong{display:block; font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--muted); margin-bottom:4px}
+  .site-foot a{color:var(--muted); text-decoration:none; border-bottom:1px solid var(--line-strong)}
+  .site-foot a:hover{color:var(--blue); border-color:var(--blue)}
+  .foot-right{text-align:right; flex:none}
+  .toast{position:fixed; left:50%; bottom:22px; z-index:110; transform:translate(-50%, 14px); opacity:0; pointer-events:none; background:var(--ink); color:#10141b; padding:10px 16px; font-size:13px; font-weight:700; box-shadow:5px 5px 0 rgba(0,0,0,.5); transition:all .22s ease; max-width:calc(100vw - 32px)}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .toast.warn{background:var(--amber); color:#1b1203}
+  .toast.err{background:var(--red); color:#1b0505}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1180px){
+    .workspace{grid-template-columns:430px minmax(0,1fr); gap:22px}
+    .editor-head p{display:none}
+    .proof-head p{max-width:240px}
+  }
+  @media (max-width:1020px){
+    :root{--wrap:min(100% - 32px, 860px)}
+    .masthead{align-items:flex-start; flex-direction:column; gap:8px; padding-top:18px}
+    .mast-links{justify-content:flex-start; margin-left:-7px}
+    .ticker{margin-bottom:12px}
+    .toolbar{position:static; gap:10px 18px; padding:12px 14px}
+    .tool-end{margin-left:0; width:100%; justify-content:space-between}
+    .page-badge{flex:1}
+    .btn-print{flex:1.2; justify-content:center}
+    .mobile-tabs{display:flex; position:sticky; top:0; z-index:45; margin-top:12px; border:1px solid var(--line); border-bottom:0; background:rgba(10,14,20,.96); backdrop-filter:blur(8px)}
+    .mobile-tabs button{flex:1; height:44px; border:0; background:transparent; color:var(--muted); font-size:13px; font-weight:600; border-bottom:2px solid transparent}
+    .mobile-tabs button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--blue); background:rgba(111,143,255,.08)}
+    .mobile-tabs button span{font-family:var(--mono); font-size:10px; color:var(--blue); margin-left:4px}
+    .workspace{grid-template-columns:1fr; gap:0; margin-top:0}
+    .workspace.view-edit .preview-pane{display:none}
+    .workspace.view-preview .editor-pane{display:none}
+    .editor-head{padding:13px 2px 10px}
+    .preview-pane{position:static; border-top:0; box-shadow:none}
+    .proof-head{padding:12px 14px 10px}
+    .proof-head p{text-align:left; max-width:280px}
+    .preview-stage{max-height:none; padding:14px 10px 24px; overflow:visible}
+    .site-foot{flex-direction:column; gap:10px; margin-top:28px}
+    .foot-right{text-align:left}
+  }
+  @media (max-width:620px){
+    .brand-copy strong{font-size:21px}
+    .brand-tag{font-size:15.5px; line-height:1.65}
+    .brand-tag span{display:block; margin:2px 0 0; font-size:11px}
+    .ticker{padding:7px 9px; gap:9px; align-items:baseline}
+    .ticker ul{font-size:9.8px; flex-wrap:wrap; row-gap:2px; overflow:visible; min-width:0}
+    .ticker li:nth-child(n+5){display:none}
+    .toolbar{gap:10px 12px; padding:11px 11px 12px}
+    .tool-group{width:100%}
+    .some-tool .tool-label{display:none}
+    .tpl-seg{width:100%}
+    .tpl-btn{flex:1; padding:0 8px}
+    .swatches, .density-seg{width:100%}
+    .swatch{flex:1; justify-content:center; padding:0 4px}
+    .density-seg button{flex:1}
+    .tool-end{gap:8px}
+    .page-badge{min-width:0; padding:0 9px}
+    .page-badge strong{font-size:11px}
+    .btn-print{padding:0 11px; font-size:12.5px}
+    .print-hint{font-size:11px}
+    .form-grid{grid-template-columns:1fr}
+    .sec-title small{display:none}
+    .editor-head h2, .proof-head h2{font-size:17px}
+    .proof-head{flex-direction:column; gap:5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important}
+  }
+
+  /* ---------- print: only the A4 pages ---------- */
+  @page{size:A4; margin:14mm 15mm; background:#fff}
+  @media print{
+    :root{color-scheme:light !important}
+    html, body{background:#fff !important; color:#000 !important; margin:0 !important; padding:0 !important; width:auto !important; min-width:0 !important}
+    body{background-image:none !important}
+    body::before, .top-rule, .wrap > .masthead, .ticker, .toolbar, .print-hint, .mobile-tabs, .editor-pane, .proof-head, .site-foot, .toast, .sheet-cap, #measureHost, noscript{display:none !important}
+    .wrap{width:auto !important; margin:0 !important; padding:0 !important; max-width:none !important}
+    main{margin:0 !important; padding:0 !important}
+    .workspace{display:block !important; margin:0 !important; padding:0 !important}
+    .preview-pane{display:block !important; position:static !important; width:auto !important; border:0 !important; background:#fff !important; box-shadow:none !important; overflow:visible !important}
+    .preview-stage{padding:0 !important; margin:0 !important; background:#fff !important; overflow:visible !important; max-height:none !important; text-align:left !important}
+    .paper-stack{display:block !important; zoom:1 !important; width:auto !important}
+    .sheet-wrap{width:auto !important; margin:0 !important}
+    .sheet-wrap + .sheet-wrap{margin:0 !important}
+    .paper-page{width:auto !important; height:auto !important; min-height:0 !important; padding:0 !important; margin:0 !important; background:#fff !important; color:#17191c !important; box-shadow:none !important; overflow:visible !important; break-inside:avoid; break-after:page; page-break-after:always}
+    .paper-page:last-child{break-after:auto; page-break-after:auto}
+    .resume{font-size:10pt}
+    .resume .blk{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="top-rule" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="masthead">
+    <div class="brand-block">
+      <a class="brand" href="#top" aria-label="一页简历首页">
+        <span class="brand-mark" aria-hidden="true">1P<small>CV</small></span>
+        <span class="brand-copy"><strong>一页简历</strong><small>ONEPAGE RESUME / LOCAL TYPESETTING DESK</small></span>
+      </a>
+      <p class="brand-tag">把经历写清楚，<em>一页</em>就够了。<span>不登录 · 不付费 · 不加水印。</span></p>
+    </div>
+    <nav class="mast-links" aria-label="简历文件操作">
+      <button type="button" class="link-btn" id="sampleBtn">载入示例</button>
+      <button type="button" class="link-btn" id="clearDocBtn">清空重写</button>
+      <span class="sep" aria-hidden="true">/</span>
+      <button type="button" class="link-btn" id="importBtn">导入 JSON</button>
+      <button type="button" class="link-btn" id="exportBtn">导出 JSON</button>
+      <a href="https://github.com/crx1314/onepage-resume" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <div class="ticker" aria-label="工具特性">
+    <span class="ticker-lead">LOCAL ONLY</span>
+    <ul>
+      <li>3 套 ATS 友好单栏模板</li>
+      <li>A4 实时分页</li>
+      <li>打印即 PDF</li>
+      <li>JSON 备份迁移</li>
+      <li>零上传</li>
+      <li>零水印</li>
+    </ul>
+  </div>
+
+  <main id="top">
+    <section class="toolbar" aria-label="版式与输出">
+      <div class="tool-group">
+        <span class="tool-label">模板 / TEMPLATE</span>
+        <div class="tpl-seg" role="group" aria-label="简历模板">
+          <button type="button" class="tpl-btn" data-template="classic" aria-pressed="false"><strong>经典</strong><small>衬线 · 居中</small></button>
+          <button type="button" class="tpl-btn" data-template="modern" aria-pressed="true"><strong>现代</strong><small>无衬线 · 强调色</small></button>
+          <button type="button" class="tpl-btn" data-template="grid" aria-pressed="false"><strong>工程</strong><small>网格 · 左时间栏</small></button>
+        </div>
+      </div>
+      <div class="tool-group">
+        <span class="tool-label">强调色 / ACCENT</span>
+        <div class="swatches" role="group" aria-label="强调色">
+          <button type="button" class="swatch" data-accent="cobalt" aria-pressed="true" title="钴蓝"><i style="background:#1e49c8"></i><span>钴蓝</span></button>
+          <button type="button" class="swatch" data-accent="ink" aria-pressed="false" title="墨黑"><i style="background:#17191d"></i><span>墨黑</span></button>
+          <button type="button" class="swatch" data-accent="vermilion" aria-pressed="false" title="朱砂"><i style="background:#b23a2a"></i><span>朱砂</span></button>
+          <button type="button" class="swatch" data-accent="pine" aria-pressed="false" title="松绿"><i style="background:#1b6b53"></i><span>松绿</span></button>
+        </div>
+      </div>
+      <div class="tool-group">
+        <span class="tool-label">疏密 / DENSITY</span>
+        <div class="density-seg" role="group" aria-label="内容疏密">
+          <button type="button" data-density="relaxed" aria-pressed="false">舒展</button>
+          <button type="button" data-density="normal" aria-pressed="true">标准</button>
+          <button type="button" data-density="compact" aria-pressed="false">紧凑</button>
+        </div>
+      </div>
+      <div class="tool-end">
+        <div class="page-badge" id="pageBadge" data-tone="good" aria-live="polite"><span>校样 / PROOF</span><strong id="pageBadgeText">A4 · 刚好一页</strong></div>
+        <button type="button" class="btn btn-print" id="printBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9V4h10v5M7 18H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="2"/><rect x="7" y="14" width="10" height="6" stroke="currentColor" stroke-width="2"/></svg>
+          打印 / 存为 PDF
+        </button>
+      </div>
+    </section>
+    <p class="print-hint"><span>导出提示</span> 点“打印 / 存为 PDF”，在打印对话框里把目标打印机选成 <strong>“另存为 PDF”</strong>，边距保持默认，并关掉“页眉和页脚”。成品没有水印、没有页脚广告。</p>
+
+    <div class="mobile-tabs" role="tablist" aria-label="切换编辑或预览">
+      <button type="button" id="tabEdit" role="tab" aria-selected="true" aria-controls="editorPane">编辑内容</button>
+      <button type="button" id="tabPreview" role="tab" aria-selected="false" aria-controls="previewPane">预览校样 <span id="tabPages">1 页</span></button>
+    </div>
+
+    <div class="workspace view-edit" id="workspace">
+      <section class="editor-pane" id="editorPane" aria-label="简历内容编辑">
+        <div class="editor-head">
+          <div><span class="kicker">INPUT / 原稿</span><h2>把经历填进来</h2></div>
+          <p>改一个字，右边马上重排。每条要点占一行，动词开头、带数字结果。</p>
+        </div>
+        <div class="sec-list" id="secList"></div>
+      </section>
+
+      <section class="preview-pane" id="previewPane" aria-label="A4 校样预览">
+        <div class="proof-head">
+          <div><span class="kicker">PROOF / 校样</span><h2>所见即 A4</h2></div>
+          <p id="proofNote">当前刚好一页。打印时选“另存为 PDF”并关掉页眉页脚。</p>
+        </div>
+        <div class="preview-stage" id="previewStage">
+          <div class="paper-stack" id="paperStack"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div>
+      <strong>PRIVACY BY ARCHITECTURE / 简历只留在本机</strong>
+      页面 CSP 写了 <code>connect-src 'none'</code>，脚本发不出任何网络请求；内容自动保存在当前浏览器的 localStorage，不会同步到云端。换电脑或换浏览器时，用“导出 JSON / 导入 JSON”搬家。打印走浏览器原生“另存为 PDF”，不上传、不加水印。
+    </div>
+    <div class="foot-right">
+      <strong>ONEPAGE RESUME v1.0.0</strong>
+      MIT License · 无账号 · 无统计脚本<br>
+      源码：<a href="https://github.com/crx1314/onepage-resume" target="_blank" rel="noopener">github.com/crx1314/onepage-resume</a>
+    </div>
+  </footer>
+</div>
+
+<div id="measureHost" aria-hidden="true"></div>
+<input type="file" id="jsonInput" accept=".json,application/json" hidden>
+<input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><div style="padding:24px;text-align:center;background:#ff7a45;color:#1c0c04;font-weight:700">一页简历需要启用 JavaScript 才能在本机排版。</div></noscript>
+
+<script id="core-js">
+(function () {
+  'use strict';
+  var TEMPLATES = { classic: '经典', modern: '现代', grid: '工程' };
+  var ACCENTS = {
+    cobalt: { label: '钴蓝', hex: '#1e49c8' },
+    ink: { label: '墨黑', hex: '#17191d' },
+    vermilion: { label: '朱砂', hex: '#b23a2a' },
+    pine: { label: '松绿', hex: '#1b6b53' }
+  };
+  var DENSITIES = { relaxed: '舒展', normal: '标准', compact: '紧凑' };
+  var DEFAULT_SETTINGS = { template: 'modern', accent: 'cobalt', density: 'normal' };
+  var SECTION_DEFS = [
+    { key: 'basics', no: '01', title: '基本信息', en: 'PROFILE', kind: 'basics' },
+    { key: 'summary', no: '02', title: '个人简介', en: 'SUMMARY', kind: 'summary' },
+    { key: 'experience', no: '03', title: '工作经历', en: 'EXPERIENCE', kind: 'array', arr: 'experience' },
+    { key: 'projects', no: '04', title: '项目经历', en: 'PROJECTS', kind: 'array', arr: 'projects' },
+    { key: 'education', no: '05', title: '教育背景', en: 'EDUCATION', kind: 'array', arr: 'education' },
+    { key: 'skills', no: '06', title: '技能清单', en: 'SKILLS', kind: 'array', arr: 'skills' },
+    { key: 'extras', no: '07', title: '证书与其他', en: 'MORE', kind: 'array', arr: 'extras' }
+  ];
+  var ENTRY_KEYS = {
+    experience: ['company', 'role', 'period', 'location', 'bullets'],
+    projects: ['name', 'role', 'period', 'link', 'bullets'],
+    education: ['school', 'degree', 'period', 'detail'],
+    skills: ['category', 'items'],
+    extras: ['title', 'content']
+  };
+  var ARRAY_NAMES = ['experience', 'projects', 'education', 'skills', 'extras'];
+
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function str(v, max) {
+    var s = v == null ? '' : String(v);
+    if (max && s.length > max) s = s.slice(0, max);
+    return s;
+  }
+  function emptyBasics() {
+    return { name: '', role: '', email: '', phone: '', city: '', website: '', handle: '', photo: '', showPhoto: false };
+  }
+  function emptyDoc() {
+    var d = { basics: emptyBasics(), summary: '' };
+    ARRAY_NAMES.forEach(function (k) { d[k] = []; });
+    return d;
+  }
+  function blankEntry(arr) {
+    var keys = ENTRY_KEYS[arr];
+    if (!keys) return {};
+    var o = {};
+    keys.forEach(function (k) { o[k] = ''; });
+    return o;
+  }
+  function sampleDoc() {
+    return {
+      basics: {
+        name: '林知远', role: '高级前端工程师',
+        email: 'lin.zhiyuan@example.com', phone: '138 0000 1234', city: '上海',
+        website: 'linzhiyuan.dev', handle: 'github.com/linzhiyuan', photo: '', showPhoto: false
+      },
+      summary: '5 年前端经验，专注复杂中后台与数据可视化产品的架构和交付。习惯把模糊需求拆成可验证的方案，也愿意把踩过的坑写成文档和工具。',
+      experience: [
+        {
+          company: '澄明科技', role: '高级前端工程师', period: '2022.03 — 至今', location: '上海',
+          bullets: '主导核心数据看板从 Vue 2 迁移到 React + TypeScript，首屏耗时从 4.2s 降到 1.6s。\n设计统一图表组件层，沉淀 30+ 可复用模块，新页面平均交付周期缩短约 40%。\n推动前端监控与发布检查清单落地，线上 P1 事故由每季度 2 起降到 0–1 起。'
+        },
+        {
+          company: '北栈网络', role: '前端工程师', period: '2020.07 — 2022.02', location: '杭州',
+          bullets: '参与企业协作平台 0 到 1 搭建，负责日程与审批模块，服务 1.2 万日活用户。\n把 3 个旧 jQuery 页面重写为组件化实现，交互测试覆盖率提升到 75%。'
+        }
+      ],
+      projects: [
+        {
+          name: 'ManyBits 开源组件库', role: '作者 / 维护者', period: '2023 — 至今', link: 'github.com/linzhiyuan/manybits',
+          bullets: '面向中后台场景的轻量组件库，累计 1.8k GitHub Stars、月下载 2.4 万次。\n编写自动化无障碍测试与可视化文档，合并 60+ 社区 PR。'
+        }
+      ],
+      education: [
+        { school: '华东理工大学', degree: '软件工程 · 本科', period: '2016.09 — 2020.06', detail: '主修数据结构、计算机网络、人机交互；校级优秀毕业设计。' }
+      ],
+      skills: [
+        { category: '语言', items: 'TypeScript / JavaScript（ES2023）/ HTML / CSS / SQL' },
+        { category: '框架', items: 'React / Vue / Next.js / Node.js / Vite' },
+        { category: '工程', items: '性能优化、数据可视化、前端监控、自动化测试、CI/CD' }
+      ],
+      extras: [
+        { title: '英语 CET-6', content: '612 分，可流畅阅读英文技术文档' },
+        { title: '2023 年度技术分享', content: '公司内部《大型前端应用的性能预算》分享，听众 120+' }
+      ]
+    };
+  }
+
+  function normArr(src, keys) {
+    if (!Array.isArray(src)) return [];
+    return src.slice(0, 24).map(function (item) {
+      var o = {};
+      var r = (item && typeof item === 'object') ? item : {};
+      keys.forEach(function (k) {
+        var max = k === 'bullets' ? 8000 : (k === 'detail' ? 2000 : 800);
+        o[k] = str(r[k], max);
+      });
+      return o;
+    });
+  }
+
+  function normalizeDoc(raw) {
+    var obj = raw;
+    if (typeof obj === 'string') {
+      try { obj = JSON.parse(obj); } catch (_) { return { ok: false, reason: 'not-json' }; }
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok: false, reason: 'not-object' };
+    if (obj.app != null && obj.app !== 'onepage-resume') return { ok: false, reason: 'wrong-app' };
+    var docSrc = (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) ? obj.data : obj;
+    var known = ['basics', 'summary'].concat(ARRAY_NAMES);
+    var hasKnown = known.some(function (k) { return Object.prototype.hasOwnProperty.call(docSrc, k); });
+    if (!hasKnown) return { ok: false, reason: 'no-resume-fields' };
+
+    var data = emptyDoc();
+    var b = (docSrc.basics && typeof docSrc.basics === 'object' && !Array.isArray(docSrc.basics)) ? docSrc.basics : {};
+    ['name', 'role', 'email', 'phone', 'city', 'website', 'handle'].forEach(function (k) {
+      data.basics[k] = str(b[k], 400);
+    });
+    var photo = str(b.photo, 900000).replace(/\s+/g, '');
+    data.basics.photo = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(photo) ? photo : '';
+    data.basics.showPhoto = !!b.showPhoto && !!data.basics.photo;
+    data.summary = str(docSrc.summary, 4000);
+    ARRAY_NAMES.forEach(function (name) { data[name] = normArr(docSrc[name], ENTRY_KEYS[name]); });
+
+    var s = (obj.settings && typeof obj.settings === 'object' && !Array.isArray(obj.settings)) ? obj.settings : {};
+    var settings = {
+      template: TEMPLATES[s.template] ? s.template : DEFAULT_SETTINGS.template,
+      accent: ACCENTS[s.accent] ? s.accent : DEFAULT_SETTINGS.accent,
+      density: DENSITIES[s.density] ? s.density : DEFAULT_SETTINGS.density
+    };
+    return { ok: true, data: data, settings: settings };
+  }
+
+  function isDocEmpty(data) {
+    if (!data) return true;
+    var b = data.basics || {};
+    if (['name', 'role', 'email', 'phone', 'city', 'website', 'handle', 'photo'].some(function (k) { return String(b[k] || '').trim() !== ''; })) return false;
+    if (String(data.summary || '').trim() !== '') return false;
+    return ARRAY_NAMES.every(function (name) {
+      var arr = data[name] || [];
+      return arr.every(function (entry) {
+        return Object.keys(entry || {}).every(function (k) { return String(entry[k] || '').trim() === ''; });
+      });
+    });
+  }
+
+  function splitLines(text) {
+    return String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function safeHref(kind, value) {
+    var v = str(value, 400).trim();
+    if (!v) return '';
+    if (kind === 'email') {
+      if (/[\s<>"']/.test(v)) return '';
+      return 'mailto:' + v;
+    }
+    if (/^(javascript|data|vbscript|file):/i.test(v)) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^mailto:/i.test(v)) return v;
+    if (!/^[a-z0-9.-]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(v) && !/^localhost(?::\d+)?(?:\/|$)/i.test(v)) return '';
+    return 'https://' + v.replace(/^\/+/, '');
+  }
+
+  function buildContactItems(basics) {
+    var b = basics || {};
+    var items = [];
+    function add(kind, label, href) {
+      var t = str(label, 400).trim();
+      if (t) items.push({ kind: kind, label: t, href: href || '' });
+    }
+    add('email', b.email, safeHref('email', b.email));
+    add('phone', b.phone, '');
+    add('city', b.city, '');
+    add('website', b.website, safeHref('url', b.website));
+    add('handle', b.handle, safeHref('url', b.handle));
+    return items;
+  }
+
+  function fileBaseName(name) {
+    var s = str(name, 80).trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/\.+$/g, '').trim();
+    return s || 'resume';
+  }
+
+  // Pack measured resume blocks into pages. A section heading never sits alone at the bottom of a page:
+  // when the following block overflows, trailing headings are carried to the next page.
+  function paginateBlocks(blocks, pageHeight) {
+    blocks = Array.isArray(blocks) ? blocks : [];
+    var H = Number(pageHeight) > 0 ? Number(pageHeight) : 1;
+    var EPS = 0.5;
+    var pages = [[]];
+    var used = 0;
+    var overflow = false;
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i] || {};
+      var h = Math.max(0, Number(b.height) || 0);
+      if (h > H + EPS) overflow = true;
+      var cur = pages[pages.length - 1];
+      if (cur.length > 0 && used + h > H + EPS) {
+        var carry = [];
+        while (cur.length > 0 && blocks[cur[cur.length - 1]].type === 'heading') {
+          var idx = cur.pop();
+          used -= Math.max(0, Number(blocks[idx].height) || 0);
+          carry.unshift(idx);
+        }
+        if (cur.length > 0) {
+          pages.push([]);
+          cur = pages[pages.length - 1];
+          used = 0;
+        } else {
+          used = 0;
+        }
+        for (var c = 0; c < carry.length; c++) {
+          cur.push(carry[c]);
+          used += Math.max(0, Number(blocks[carry[c]].height) || 0);
+        }
+      }
+      cur.push(i);
+      used += h;
+      if (used > H + EPS) overflow = true;
+    }
+    return { pages: pages, overflow: overflow };
+  }
+
+  globalThis.OnePageCore = Object.freeze({
+    version: '1.0.0',
+    TEMPLATES: TEMPLATES,
+    ACCENTS: ACCENTS,
+    DENSITIES: DENSITIES,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    SECTION_DEFS: SECTION_DEFS,
+    ENTRY_KEYS: ENTRY_KEYS,
+    ARRAY_NAMES: ARRAY_NAMES,
+    clone: clone,
+    emptyDoc: emptyDoc,
+    blankEntry: blankEntry,
+    sampleDoc: sampleDoc,
+    normalizeDoc: normalizeDoc,
+    isDocEmpty: isDocEmpty,
+    splitLines: splitLines,
+    safeHref: safeHref,
+    buildContactItems: buildContactItems,
+    fileBaseName: fileBaseName,
+    paginateBlocks: paginateBlocks
+  });
+})();
+</script>
+
+<script id="app-js">
+(function () {
+  'use strict';
+  var CORE = globalThis.OnePageCore;
+  var STORAGE_KEY = 'onepage-resume:v1';
+  var MAX_JSON_BYTES = 5 * 1024 * 1024;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var els = {
+    sampleBtn: $('sampleBtn'), clearDocBtn: $('clearDocBtn'), importBtn: $('importBtn'), exportBtn: $('exportBtn'),
+    printBtn: $('printBtn'), pageBadge: $('pageBadge'), pageBadgeText: $('pageBadgeText'), proofNote: $('proofNote'),
+    tabEdit: $('tabEdit'), tabPreview: $('tabPreview'), tabPages: $('tabPages'), workspace: $('workspace'),
+    editorPane: $('editorPane'), secList: $('secList'), previewPane: $('previewPane'), previewStage: $('previewStage'), paperStack: $('paperStack'),
+    measureHost: $('measureHost'), jsonInput: $('jsonInput'), photoInput: $('photoInput'), toast: $('toast')
+  };
+
+  var state = {
+    data: CORE.sampleDoc(),
+    settings: Object.assign({}, CORE.DEFAULT_SETTINGS),
+    openSections: new Set(['basics', 'experience']),
+    pageCount: 1,
+    overflow: false,
+    isEmptyDoc: false,
+    view: 'edit',
+    mmPx: null
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  var toastTimer = null;
+  function toast(msg, tone) {
+    els.toast.textContent = msg;
+    els.toast.className = 'toast show' + (tone ? ' ' + tone : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.className = 'toast'; }, 3000);
+  }
+
+  function probeMm() {
+    var d = document.createElement('div');
+    d.style.cssText = 'position:absolute;left:-9999px;top:0;width:100mm;height:1px;visibility:hidden;pointer-events:none;';
+    document.body.appendChild(d);
+    var px = d.getBoundingClientRect().width / 100;
+    d.remove();
+    return px || 3.779527559;
+  }
+
+  /* ---------------- editor rendering ---------------- */
+  function fieldInput(label, arr, idx, key, val, ph, full) {
+    return '<label class="fld' + (full ? ' full' : '') + '"><span>' + esc(label) + '</span><input type="text" data-arr="' + arr + '" data-idx="' + idx + '" data-key="' + key + '" value="' + esc(val) + '" placeholder="' + esc(ph || '') + '" autocomplete="off" spellcheck="false"></label>';
+  }
+  function fieldArea(label, arr, idx, key, val, ph, rows) {
+    return '<label class="fld full"><span>' + esc(label) + '</span><textarea data-arr="' + arr + '" data-idx="' + idx + '" data-key="' + key + '" rows="' + (rows || 4) + '" placeholder="' + esc(ph || '') + '" spellcheck="false">' + esc(val) + '</textarea></label>';
+  }
+  function boundInput(label, path, val, ph, full) {
+    return '<label class="fld' + (full ? ' full' : '') + '"><span>' + esc(label) + '</span><input type="text" data-bind="' + path + '" value="' + esc(val) + '" placeholder="' + esc(ph || '') + '" autocomplete="off" spellcheck="false"></label>';
+  }
+  function entryShell(def, arr, i, len, inner) {
+    return '<div class="entry" data-arr="' + arr + '" data-entry-idx="' + i + '">' +
+      '<div class="entry-head"><span class="entry-tag">' + esc(def.title) + ' ' + String(i + 1).padStart(2, '0') + '</span>' +
+      '<div class="entry-tools">' +
+      '<button type="button" data-act="move-entry" data-arr="' + arr + '" data-idx="' + i + '" data-dir="-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="上移第 ' + (i + 1) + ' 条">↑</button>' +
+      '<button type="button" data-act="move-entry" data-arr="' + arr + '" data-idx="' + i + '" data-dir="1"' + (i === len - 1 ? ' disabled' : '') + ' aria-label="下移第 ' + (i + 1) + ' 条">↓</button>' +
+      '<button type="button" class="danger" data-act="remove-entry" data-arr="' + arr + '" data-idx="' + i + '" aria-label="删除第 ' + (i + 1) + ' 条">删除</button>' +
+      '</div></div><div class="form-grid">' + inner + '</div></div>';
+  }
+  function addButton(def, arr) {
+    return '<button type="button" class="add-btn" data-act="add-entry" data-arr="' + arr + '">＋ ' + esc(def.addLabel) + '</button>';
+  }
+  var SECTION_EXTRA = {
+    experience: { addLabel: '添加一段工作经历', help: '每条经历写 2–4 个要点；没填内容的条目不会出现在校样里。' },
+    projects: { addLabel: '添加一个项目', help: '项目挑最能说明能力的写：你负责什么、用了什么方法、结果如何。' },
+    education: { addLabel: '添加一段教育经历', help: '应届生可把教育背景往前放；有多年经验时，一行写清学校和专业即可。' },
+    skills: { addLabel: '添加一组技能', help: '按“语言 / 框架 / 工程”分类，比堆一长串关键词更好读。' },
+    extras: { addLabel: '添加一项证书或其他', help: '证书、奖项、技术分享、志愿经历都可以放这里；与岗位无关的可以删掉。' }
+  };
+
+  function sectionBody(def) {
+    var d = state.data;
+    if (def.kind === 'basics') {
+      var b = d.basics;
+      var photoHtml = b.photo
+        ? '<img class="photo-thumb" src="' + esc(b.photo) + '" alt="当前照片">'
+        : '<div class="photo-placeholder" aria-hidden="true">照</div>';
+      return '<div class="form-grid">' +
+        boundInput('姓名', 'basics.name', b.name, '林知远') +
+        boundInput('求职方向 / 头衔', 'basics.role', b.role, '高级前端工程师') +
+        boundInput('邮箱', 'basics.email', b.email, 'name@example.com') +
+        boundInput('电话', 'basics.phone', b.phone, '138 0000 0000') +
+        boundInput('所在城市', 'basics.city', b.city, '上海') +
+        boundInput('网站 / 作品集', 'basics.website', b.website, 'yourname.dev') +
+        boundInput('GitHub / 其他主页', 'basics.handle', b.handle, 'github.com/yourname', true) +
+        '<div class="fld full"><div class="photo-row">' + photoHtml +
+          '<div class="photo-actions"><div class="photo-btns">' +
+            '<button type="button" class="mini-btn" data-act="pick-photo">' + (b.photo ? '换一张照片' : '选择照片（可选）') + '</button>' +
+            '<button type="button" class="mini-btn danger" data-act="remove-photo"' + (b.photo ? '' : ' disabled') + '>移除</button>' +
+          '</div><label class="check"><input type="checkbox" data-bind="basics.showPhoto"' + (b.showPhoto ? ' checked' : '') + '><span>在校样里显示照片</span></label></div>' +
+        '</div></div>' +
+        '</div><p class="sec-help">照片会缩到 240×240 像素并只存在本机；投递海外岗位或走 ATS 系统时，建议不显示照片。</p>';
+    }
+    if (def.kind === 'summary') {
+      return '<label class="fld full"><span>两三句话说清你是谁、擅长什么、做成过什么</span><textarea data-bind="summary" rows="4" placeholder="例如：5 年 B 端产品设计经验，擅长把复杂流程梳理成清晰界面……" spellcheck="false">' + esc(d.summary) + '</textarea></label>' +
+        '<p class="sec-help">不要写“性格开朗、吃苦耐劳”。写你的年限、领域、一个可验证的长处，以及你想解决的问题。</p>';
+    }
+    var arr = def.arr;
+    var list = d[arr] || [];
+    var def2 = Object.assign({}, def, SECTION_EXTRA[arr] || {});
+    var entries = '';
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      var inner = '';
+      if (arr === 'experience') {
+        inner = fieldInput('公司 / 组织', arr, i, 'company', e.company, '例如：澄明科技') +
+          fieldInput('职位', arr, i, 'role', e.role, '例如：高级前端工程师') +
+          fieldInput('时间', arr, i, 'period', e.period, '2022.03 — 至今') +
+          fieldInput('城市', arr, i, 'location', e.location, '上海') +
+          fieldArea('做了什么（每行一条）', arr, i, 'bullets', e.bullets, '动词开头，尽量带数字结果；每行一条，不要写成长段落。', 6);
+      } else if (arr === 'projects') {
+        inner = fieldInput('项目 / 作品名', arr, i, 'name', e.name, '例如：ManyBits 组件库') +
+          fieldInput('你的角色', arr, i, 'role', e.role, '作者 / 核心开发') +
+          fieldInput('时间', arr, i, 'period', e.period, '2023 — 至今') +
+          fieldInput('链接（可选）', arr, i, 'link', e.link, 'github.com/you/project') +
+          fieldArea('项目亮点（每行一条）', arr, i, 'bullets', e.bullets, '背景 + 你的动作 + 可验证的结果。', 6);
+      } else if (arr === 'education') {
+        inner = fieldInput('学校', arr, i, 'school', e.school, '例如：华东理工大学') +
+          fieldInput('学历 / 专业', arr, i, 'degree', e.degree, '软件工程 · 本科') +
+          fieldInput('时间', arr, i, 'period', e.period, '2016.09 — 2020.06') +
+          fieldInput('补充（可选）', arr, i, 'detail', e.detail, '主修课程、GPA、荣誉或毕业设计', true);
+      } else if (arr === 'skills') {
+        inner = fieldInput('分类', arr, i, 'category', e.category, '语言 / 框架 / 工具') +
+          fieldInput('技能与关键词', arr, i, 'items', e.items, 'TypeScript / React / Node.js', true);
+      } else if (arr === 'extras') {
+        inner = fieldInput('证书 / 奖项 / 其他', arr, i, 'title', e.title, '英语 CET-6') +
+          fieldInput('说明', arr, i, 'content', e.content, '分数、时间或一句话补充', true);
+      }
+      entries += entryShell(def2, arr, i, list.length, inner);
+    }
+    return entries + addButton(def2, arr) + '<p class="sec-help">' + esc(def2.help) + '</p>';
+  }
+
+  function renderEditor() {
+    var d = state.data;
+    var counts = {
+      basics: (function () { var b = d.basics; var n = ['name', 'role', 'email', 'phone', 'city', 'website', 'handle'].filter(function (k) { return String(b[k] || '').trim(); }).length; return n ? n + ' 项' : '未填'; })(),
+      summary: (String(d.summary || '').trim().length) + ' 字',
+      experience: (d.experience || []).length + ' 条',
+      projects: (d.projects || []).length + ' 条',
+      education: (d.education || []).length + ' 条',
+      skills: (d.skills || []).length + ' 组',
+      extras: (d.extras || []).length + ' 项'
+    };
+    var html = CORE.SECTION_DEFS.map(function (def) {
+      var open = state.openSections.has(def.key);
+      return '<section class="sec' + (open ? ' is-open' : '') + '" data-sec="' + def.key + '">' +
+        '<button type="button" class="sec-head" data-toggle-sec="' + def.key + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="secBody-' + def.key + '">' +
+        '<span class="sec-no">' + def.no + '</span>' +
+        '<span class="sec-title">' + esc(def.title) + '<small>' + esc(def.en) + '</small></span>' +
+        '<span class="sec-count">' + esc(counts[def.key] || '') + '</span>' +
+        '<span class="sec-caret" aria-hidden="true"></span></button>' +
+        '<div class="sec-body" id="secBody-' + def.key + '"' + (open ? '' : ' hidden') + '>' + sectionBody(def) + '</div>' +
+        '</section>';
+    }).join('');
+    els.secList.innerHTML = html + '<p class="editor-end">内容会自动保存到这台电脑的浏览器里（localStorage）。换电脑、换浏览器或清理缓存前，记得先“导出 JSON”。</p>';
+  }
+
+  function toggleSection(key) {
+    var sec = els.secList.querySelector('.sec[data-sec="' + key + '"]');
+    if (!sec) return;
+    var open = !state.openSections.has(key);
+    if (open) state.openSections.add(key); else state.openSections.delete(key);
+    sec.classList.toggle('is-open', open);
+    var head = sec.querySelector('.sec-head');
+    var body = sec.querySelector('.sec-body');
+    head.setAttribute('aria-expanded', String(open));
+    body.hidden = !open;
+  }
+
+  /* ---------------- resume blocks ---------------- */
+  function linkOrText(c) {
+    if (!c.href) return '<span>' + esc(c.label) + '</span>';
+    var attrs = ' href="' + esc(c.href) + '"';
+    if (c.kind !== 'email') attrs += ' target="_blank" rel="noopener"';
+    return '<a' + attrs + '>' + esc(c.label) + '</a>';
+  }
+
+  function entryHtml(primary, secondary, metaParts, bulletsText, noteText) {
+    var p = String(primary || '').trim();
+    var s = String(secondary || '').trim();
+    if (!p && s) { p = s; s = ''; }
+    if (!p) p = '未命名条目';
+    var meta = (metaParts || []).map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+    var lines = CORE.splitLines(bulletsText || '');
+    var note = String(noteText || '').trim();
+    return '<article class="r-entry"><div class="r-entry-top">' +
+      '<div class="r-entry-title"><strong>' + esc(p) + '</strong>' + (s ? '<span class="r-entry-role">' + esc(s) + '</span>' : '') + '</div>' +
+      (meta.length ? '<div class="r-entry-meta">' + meta.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+      '</div><div class="r-entry-main">' +
+      (note ? '<p class="r-entry-note">' + esc(note) + '</p>' : '') +
+      (lines.length ? '<ul class="r-bullets">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
+      '</div></article>';
+  }
+
+  function buildBlocks(d) {
+    var blocks = [];
+    var b = d.basics || {};
+    var contacts = CORE.buildContactItems(b);
+    var showPhoto = !!(b.showPhoto && b.photo);
+    var name = String(b.name || '').trim(), role = String(b.role || '').trim();
+    if (name || role || contacts.length || showPhoto) {
+      blocks.push({
+        type: 'head',
+        html: '<div class="r-head"><div class="r-head-main">' +
+          (name ? '<h1 class="r-name">' + esc(name) + '</h1>' : '') +
+          (role ? '<p class="r-role">' + esc(role) + '</p>' : '') +
+          (contacts.length ? '<ul class="r-contact">' + contacts.map(function (c) { return '<li>' + linkOrText(c) + '</li>'; }).join('') + '</ul>' : '') +
+          '</div>' + (showPhoto ? '<img class="r-photo" src="' + esc(b.photo) + '" alt="证件照">' : '') + '</div>'
+      });
+    }
+    var secNo = 0;
+    function addHeading(title) {
+      secNo++;
+      blocks.push({
+        type: 'heading',
+        html: '<h2 class="r-sec-title"><span class="r-sec-idx">' + String(secNo).padStart(2, '0') + '</span><span class="r-sec-name">' + esc(title) + '</span></h2>'
+      });
+    }
+    if (String(d.summary || '').trim()) {
+      addHeading('个人简介');
+      blocks.push({ type: 'plain', html: '<p class="r-summary">' + esc(String(d.summary).trim()).replace(/\n/g, '<br>') + '</p>' });
+    }
+    var exps = (d.experience || []).filter(function (e) { return ['company', 'role', 'period', 'location', 'bullets'].some(function (k) { return String(e[k] || '').trim(); }); });
+    if (exps.length) {
+      addHeading('工作经历');
+      exps.forEach(function (e) {
+        blocks.push({ type: 'entry', html: entryHtml(e.company, e.role, [e.period, e.location], e.bullets) });
+      });
+    }
+    var projs = (d.projects || []).filter(function (e) { return ['name', 'role', 'period', 'link', 'bullets'].some(function (k) { return String(e[k] || '').trim(); }); });
+    if (projs.length) {
+      addHeading('项目经历');
+      projs.forEach(function (e) {
+        blocks.push({ type: 'entry', html: entryHtml(e.name, e.role, [e.period, e.link], e.bullets) });
+      });
+    }
+    var edus = (d.education || []).filter(function (e) { return ['school', 'degree', 'period', 'detail'].some(function (k) { return String(e[k] || '').trim(); }); });
+    if (edus.length) {
+      addHeading('教育背景');
+      edus.forEach(function (e) {
+        blocks.push({ type: 'entry', html: entryHtml(e.school, e.degree, [e.period], '', e.detail) });
+      });
+    }
+    var skills = (d.skills || []).filter(function (e) { return String(e.category || '').trim() || String(e.items || '').trim(); });
+    if (skills.length) {
+      addHeading('技能清单');
+      blocks.push({
+        type: 'skills',
+        html: '<div class="r-skills">' + skills.map(function (s) {
+          var cat = String(s.category || '').trim() || '其他';
+          var items = String(s.items || '').trim();
+          return '<div class="r-skill"><strong>' + esc(cat) + '</strong><span>' + esc(items) + '</span></div>';
+        }).join('') + '</div>'
+      });
+    }
+    var extras = (d.extras || []).filter(function (e) { return String(e.title || '').trim() || String(e.content || '').trim(); });
+    if (extras.length) {
+      addHeading('证书与其他');
+      extras.forEach(function (e) {
+        var title = String(e.title || '').trim() || '其他';
+        var content = String(e.content || '').trim();
+        blocks.push({ type: 'entry', html: '<div class="r-entry r-entry-simple"><div class="r-extra"><strong>' + esc(title) + '</strong>' + (content ? '<span>' + esc(content) + '</span>' : '') + '</div></div>' });
+      });
+    }
+    return blocks;
+  }
+
+  /* ---------------- preview & pagination ---------------- */
+  function pageTone(pageCount, overflow) {
+    if (overflow) return 'warn';
+    return pageCount <= 1 ? 'good' : 'warn';
+  }
+
+  function updateBadge(pageCount, overflow, isEmpty) {
+    var tone = isEmpty ? 'idle' : pageTone(pageCount, overflow);
+    var text;
+    if (isEmpty) text = 'A4 · 空白校样';
+    else if (overflow) text = 'A4 · ' + pageCount + ' 页 · 有内容超页';
+    else if (pageCount <= 1) text = 'A4 · 刚好一页';
+    else text = 'A4 · ' + pageCount + ' 页 · 偏长';
+    els.pageBadgeText.textContent = text;
+    els.pageBadge.dataset.tone = tone;
+    els.tabPages.textContent = pageCount + ' 页';
+    if (isEmpty) {
+      els.proofNote.textContent = '左边填一点，这里就按 A4 长出来。';
+    } else if (overflow) {
+      els.proofNote.textContent = '有一段内容比一整页还高，底部会被截断，请精简或拆成两段。';
+    } else if (pageCount > 1) {
+      els.proofNote.textContent = '当前 ' + pageCount + ' 页，一页简历更聚焦：可切“紧凑”或删掉弱项。';
+    } else {
+      els.proofNote.textContent = '当前刚好一页。打印时选“另存为 PDF”并关掉页眉页脚。';
+    }
+  }
+
+  function resumeAttrs() {
+    var accent = CORE.ACCENTS[state.settings.accent] || CORE.ACCENTS.cobalt;
+    return ' data-template="' + state.settings.template + '" data-density="' + state.settings.density + '" style="--accent:' + accent.hex + '"';
+  }
+
+  function emptyPageHtml() {
+    return '<div class="sheet-wrap"><div class="sheet-cap"><span>A4 / 210 × 297 mm</span><span>第 1 页 · 共 1 页</span></div>' +
+      '<section class="paper-page resume" aria-label="空白简历校样"' + resumeAttrs() + '>' +
+      '<div class="r-empty"><div class="r-empty-no">BLANK PROOF / 空白校样</div><h3>左边填一点，<br>这里就长出来。</h3><p>所有内容只留在这台电脑里，不会上传到任何服务器。</p><div class="r-empty-line"></div></div>' +
+      '</section></div>';
+  }
+
+  function fitPreview() {
+    if (!state.mmPx) state.mmPx = probeMm();
+    if (!els.previewPane || els.previewPane.offsetParent === null) return;
+    var cs = getComputedStyle(els.previewStage);
+    var avail = els.previewStage.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (avail <= 0) return;
+    var paperPx = 210 * state.mmPx;
+    var zoom = Math.max(0.2, Math.min(1, avail / paperPx));
+    els.paperStack.style.zoom = String(Math.floor(zoom * 1000) / 1000);
+  }
+
+  function renderPreview() {
+    if (!state.mmPx) state.mmPx = probeMm();
+    var settings = state.settings;
+    var accent = (CORE.ACCENTS[settings.accent] || CORE.ACCENTS.cobalt).hex;
+    state.isEmptyDoc = CORE.isDocEmpty(state.data);
+    if (state.isEmptyDoc) {
+      state.pageCount = 1;
+      state.overflow = false;
+      els.paperStack.innerHTML = emptyPageHtml();
+      updateBadge(1, false, true);
+      fitPreview();
+      return;
+    }
+    var blocks = buildBlocks(state.data);
+    if (!blocks.length) {
+      state.isEmptyDoc = true;
+      state.pageCount = 1;
+      state.overflow = false;
+      els.paperStack.innerHTML = emptyPageHtml();
+      updateBadge(1, false, true);
+      fitPreview();
+      return;
+    }
+    els.measureHost.className = 'resume';
+    els.measureHost.dataset.template = settings.template;
+    els.measureHost.dataset.density = settings.density;
+    els.measureHost.style.setProperty('--accent', accent);
+    els.measureHost.innerHTML = blocks.map(function (b) { return '<div class="blk blk-' + b.type + '">' + b.html + '</div>'; }).join('');
+    var children = els.measureHost.children;
+    var measured = blocks.map(function (b, i) {
+      return { type: b.type, height: children[i].getBoundingClientRect().height };
+    });
+    var usable = 269 * state.mmPx; // 297mm page - 14mm top - 14mm bottom
+    var packed = CORE.paginateBlocks(measured, usable);
+    state.pageCount = packed.pages.length;
+    state.overflow = packed.overflow;
+    var attrs = resumeAttrs();
+    els.paperStack.innerHTML = packed.pages.map(function (idxs, pi) {
+      return '<div class="sheet-wrap"><div class="sheet-cap"><span>A4 / 210 × 297 mm</span><span>第 ' + (pi + 1) + ' 页 · 共 ' + packed.pages.length + ' 页</span></div>' +
+        '<section class="paper-page resume" aria-label="简历第 ' + (pi + 1) + ' 页，共 ' + packed.pages.length + ' 页"' + attrs + '>' +
+        idxs.map(function (bi) { return '<div class="blk blk-' + blocks[bi].type + '">' + blocks[bi].html + '</div>'; }).join('') +
+        '</section></div>';
+    }).join('');
+    updateBadge(packed.pages.length, packed.overflow, false);
+    fitPreview();
+  }
+
+  /* ---------------- persistence & settings ---------------- */
+  var saveTimer = null;
+  function saveNow() {
+    clearTimeout(saveTimer); saveTimer = null;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ app: 'onepage-resume', version: 1, data: state.data, settings: state.settings }));
+    } catch (_) { /* private mode or quota: editing still works in memory */ }
+  }
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 240);
+  }
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      var res = CORE.normalizeDoc(parsed);
+      return res.ok ? res : null;
+    } catch (_) { return null; }
+  }
+  function onDocEdited() {
+    renderPreview();
+    scheduleSave();
+  }
+
+  function syncSettingsUI() {
+    document.querySelectorAll('[data-template]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.template === state.settings.template)); });
+    document.querySelectorAll('[data-accent]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.accent === state.settings.accent)); });
+    document.querySelectorAll('[data-density]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.density === state.settings.density)); });
+  }
+
+  document.querySelectorAll('[data-template]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (state.settings.template === btn.dataset.template) return;
+      state.settings.template = btn.dataset.template;
+      syncSettingsUI(); renderPreview(); scheduleSave();
+    });
+  });
+  document.querySelectorAll('[data-accent]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (state.settings.accent === btn.dataset.accent) return;
+      state.settings.accent = btn.dataset.accent;
+      syncSettingsUI(); renderPreview(); scheduleSave();
+    });
+  });
+  document.querySelectorAll('[data-density]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (state.settings.density === btn.dataset.density) return;
+      state.settings.density = btn.dataset.density;
+      syncSettingsUI(); renderPreview(); scheduleSave();
+    });
+  });
+
+  /* ---------------- editor events ---------------- */
+  els.editorPane.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || !el.matches) return;
+    if (el.type === 'checkbox') return; // handled on change
+    if (el.matches('[data-bind]')) {
+      var path = el.dataset.bind.split('.');
+      if (path.length === 1) state.data[path[0]] = el.value;
+      else state.data[path[0]][path[1]] = el.value;
+      onDocEdited();
+    } else if (el.matches('[data-arr]')) {
+      var arr = el.dataset.arr;
+      var idx = parseInt(el.dataset.idx, 10);
+      var key = el.dataset.key;
+      if (!state.data[arr] || !state.data[arr][idx]) return;
+      state.data[arr][idx][key] = el.value;
+      onDocEdited();
+    }
+  });
+  els.editorPane.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el && el.matches && el.matches('input[type="checkbox"][data-bind]')) {
+      var path = el.dataset.bind.split('.');
+      if (path.length === 1) state.data[path[0]] = el.checked;
+      else state.data[path[0]][path[1]] = el.checked;
+      onDocEdited();
+    }
+  });
+
+  els.editorPane.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.toggleSec) { toggleSection(btn.dataset.toggleSec); return; }
+    var act = btn.dataset.act;
+    if (!act) return;
+    if (act === 'pick-photo') { els.photoInput.value = ''; els.photoInput.click(); return; }
+    if (act === 'remove-photo') {
+      state.data.basics.photo = '';
+      state.data.basics.showPhoto = false;
+      renderEditor(); renderPreview(); scheduleSave();
+      toast('照片已从简历移除');
+      return;
+    }
+    var arr = btn.dataset.arr;
+    if (!arr || !state.data[arr]) return;
+    var idx = parseInt(btn.dataset.idx, 10);
+    if (act === 'add-entry') {
+      state.data[arr].push(CORE.blankEntry(arr));
+      state.openSections.add(arr);
+      renderEditor(); renderPreview(); scheduleSave();
+      var entries = els.secList.querySelectorAll('.entry[data-arr="' + arr + '"]');
+      var last = entries[entries.length - 1];
+      if (last) {
+        var firstInput = last.querySelector('input, textarea');
+        if (firstInput) firstInput.focus();
+        last.scrollIntoView({ block: 'nearest' });
+      }
+      return;
+    }
+    if (act === 'remove-entry') {
+      state.data[arr].splice(idx, 1);
+      renderEditor(); renderPreview(); scheduleSave();
+      toast('已删除一条，JSON 备份里还能找回旧版本');
+      return;
+    }
+    if (act === 'move-entry') {
+      var dir = parseInt(btn.dataset.dir, 10);
+      var to = idx + dir;
+      if (to < 0 || to >= state.data[arr].length) return;
+      var tmp = state.data[arr][idx];
+      state.data[arr][idx] = state.data[arr][to];
+      state.data[arr][to] = tmp;
+      renderEditor(); renderPreview(); scheduleSave();
+    }
+  });
+
+  /* ---------------- photo ---------------- */
+  function decodePhoto(file) {
+    if (typeof createImageBitmap === 'function') {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () {
+        return createImageBitmap(file).catch(function () { return decodePhotoWithImg(file); });
+      });
+    }
+    return decodePhotoWithImg(file);
+  }
+  function decodePhotoWithImg(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { img._url = url; resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+  async function handlePhoto(file) {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type || '') && !/\.(jpe?g|png|webp)$/i.test(file.name || '')) {
+      toast('照片请选 JPG / PNG / WebP', 'err');
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) { toast('照片超过 12 MB，先换一张小一点的', 'warn'); return; }
+    var img;
+    try { img = await decodePhoto(file); } catch (_) { toast('这张照片浏览器解不开，换一张试试', 'err'); return; }
+    try {
+      var w = img.width || img.naturalWidth || 0;
+      var h = img.height || img.naturalHeight || 0;
+      if (!w || !h) throw new Error('empty');
+      var size = Math.min(w, h);
+      var sx = Math.round((w - size) / 2);
+      var sy = Math.round((h - size) / 2);
+      var canvas = document.createElement('canvas');
+      canvas.width = 240; canvas.height = 240;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('canvas');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 240, 240);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, sx, sy, size, size, 0, 0, 240, 240);
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+      if (!/^data:image\/jpeg;base64,/.test(dataUrl)) throw new Error('encode');
+      state.data.basics.photo = dataUrl;
+      state.data.basics.showPhoto = true;
+      state.openSections.add('basics');
+      renderEditor(); renderPreview(); saveNow();
+      toast('照片已放进简历，只存在这台电脑里');
+    } catch (_) {
+      toast('照片处理失败，换一张 JPG / PNG 试试', 'err');
+    } finally {
+      if (img && img.close) img.close();
+      if (img && img._url) URL.revokeObjectURL(img._url);
+    }
+  }
+  els.photoInput.addEventListener('change', function () {
+    var f = els.photoInput.files && els.photoInput.files[0];
+    if (f) handlePhoto(f);
+    els.photoInput.value = '';
+  });
+
+  /* ---------------- files: export / import / sample / clear ---------------- */
+  function downloadBlob(blob, filename) {
+    var a = document.createElement('a');
+    var url = URL.createObjectURL(blob);
+    a.href = url; a.download = filename; a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  els.exportBtn.addEventListener('click', function () {
+    var payload = { app: 'onepage-resume', version: 1, exportedAt: new Date().toISOString(), data: state.data, settings: state.settings };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var filename = CORE.fileBaseName(state.data.basics.name) + '-一页简历.json';
+    downloadBlob(blob, filename);
+    toast('已导出 JSON 备份，换电脑也能接着改');
+  });
+
+  els.importBtn.addEventListener('click', function () { els.jsonInput.value = ''; els.jsonInput.click(); });
+  els.jsonInput.addEventListener('change', async function () {
+    var f = els.jsonInput.files && els.jsonInput.files[0];
+    if (!f) return;
+    if (f.size > MAX_JSON_BYTES) { toast('JSON 文件超过 5 MB，不像是本工具的备份', 'warn'); els.jsonInput.value = ''; return; }
+    var text;
+    try { text = await f.text(); } catch (_) { toast('读取文件失败，再试一次', 'err'); els.jsonInput.value = ''; return; }
+    var parsed;
+    try { parsed = JSON.parse(text); } catch (_) { toast('这个文件不是有效的 JSON', 'err'); els.jsonInput.value = ''; return; }
+    var res = CORE.normalizeDoc(parsed);
+    if (!res.ok) { toast('导入失败：这不是一页简历的备份，或内容不完整', 'err'); els.jsonInput.value = ''; return; }
+    if (!window.confirm('导入备份会替换当前简历内容，确定继续？')) { els.jsonInput.value = ''; return; }
+    state.data = res.data;
+    state.settings = res.settings;
+    state.openSections = new Set(['basics', 'experience']);
+    syncSettingsUI(); renderEditor(); renderPreview(); saveNow();
+    toast('已导入备份，继续编辑或直接导出 PDF');
+    els.jsonInput.value = '';
+  });
+
+  function resetTo(data, settings, open, msg) {
+    state.data = data;
+    state.settings = Object.assign({}, settings);
+    state.openSections = new Set(open);
+    syncSettingsUI(); renderEditor(); renderPreview(); saveNow();
+    toast(msg);
+  }
+  els.sampleBtn.addEventListener('click', function () {
+    if (!window.confirm('用示例内容替换当前简历？没导出的改动会丢失。')) return;
+    resetTo(CORE.sampleDoc(), CORE.DEFAULT_SETTINGS, ['basics', 'experience'], '已载入示例简历');
+  });
+  els.clearDocBtn.addEventListener('click', function () {
+    if (!window.confirm('清空当前内容，从空白简历开始？')) return;
+    resetTo(CORE.emptyDoc(), state.settings, ['basics'], '已清空，从第一行开始写');
+  });
+
+  els.printBtn.addEventListener('click', function () {
+    window.print();
+  });
+
+  /* ---------------- mobile tabs / fit ---------------- */
+  function setView(view) {
+    state.view = view === 'preview' ? 'preview' : 'edit';
+    var preview = state.view === 'preview';
+    els.workspace.classList.toggle('view-preview', preview);
+    els.workspace.classList.toggle('view-edit', !preview);
+    els.tabEdit.setAttribute('aria-selected', String(!preview));
+    els.tabPreview.setAttribute('aria-selected', String(preview));
+    if (preview) {
+      requestAnimationFrame(function () { requestAnimationFrame(fitPreview); });
+    }
+    var top = els.workspace.getBoundingClientRect().top + window.scrollY - 6;
+    if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
+  }
+  els.tabEdit.addEventListener('click', function () { setView('edit'); });
+  els.tabPreview.addEventListener('click', function () { setView('preview'); });
+
+  var resizeRaf = null;
+  window.addEventListener('resize', function () {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(function () { resizeRaf = null; fitPreview(); });
+  });
+
+  /* ---------------- boot ---------------- */
+  state.mmPx = probeMm();
+  var loaded = loadLocal();
+  if (loaded) {
+    state.data = loaded.data;
+    state.settings = loaded.settings;
+  } else {
+    state.data = CORE.sampleDoc();
+    state.settings = Object.assign({}, CORE.DEFAULT_SETTINGS);
+  }
+  syncSettingsUI();
+  renderEditor();
+  renderPreview();
+  requestAnimationFrame(fitPreview);
+
+  // Read-only inspection hook for automated tests / DevTools.
+  window.__onepage = {
+    getState: function () {
+      return {
+        data: CORE.clone(state.data),
+        settings: Object.assign({}, state.settings),
+        pageCount: state.pageCount,
+        overflow: state.overflow,
+        isEmptyDoc: state.isEmptyDoc,
+        openSections: Array.from(state.openSections),
+        view: state.view
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>

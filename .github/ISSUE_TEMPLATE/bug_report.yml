@@ -1,0 +1,57 @@
+name: Bug 反馈
+description: 报告分页、模板、导入导出或打印 PDF 上的问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请尽量说明模板 / 强调色 / 疏密设置与大致内容量；附复现数据时请先移除真实姓名、电话、邮箱、照片等个人信息。
+        如果涉及隐私或安全，请不要发公开 Issue，改看仓库里的 `SECURITY.md`。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 简单描述实际结果，以及它和你的预期有什么不同。
+      placeholder: 例如：现代模板、标准疏密、10 段工作经历，校样显示 2 页，但另存为 PDF 后第 2 页页边是深灰色。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 按顺序写出你填了什么、点了哪里、怎么导出或打印。
+      placeholder: |
+        1. 打开 index.html
+        2. 切到「现代」模板，「标准」疏密
+        3. 点击「打印 / 存为 PDF」并另存为 PDF
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: 可公开的复现 JSON（可选）
+      description: 可以把导出的 JSON 里的姓名、电话、邮箱、照片清空后再贴上来。
+      render: json
+  - type: input
+    id: browser
+    attributes:
+      label: 浏览器与系统
+      placeholder: 例如：Chrome 131 / Windows 11，或 Safari / iOS 18
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: 控制台报错（可选）
+      description: 按 F12 打开开发者工具，查看 Console 里是否有红色报错。
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已经搜索过已有 Issue，没有找到相同问题。
+          required: true
+        - label: 我附带的 JSON、截图或 PDF 不含不想公开的个人信息。
+          required: true
