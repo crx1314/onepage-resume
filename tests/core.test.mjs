@@ -210,7 +210,10 @@ test('index.html stays single-file, offline and print-ready', () => {
   assert.match(html, /@media print\s*\{\s*:root\s*\{\s*color-scheme:\s*light\s*!important/);
   assert.match(html, /window\.print\(\)/);
   assert.doesNotMatch(html, /<script[^>]+src=/i);
-  assert.doesNotMatch(html, /<link[^>]+href=["']https?:/i);
+  // Canonical metadata is allowed; stylesheets/preloads/external links are not.
+  assert.doesNotMatch(html, /<link(?![^>]*rel=["']canonical["'])[^>]+href=["']https?:/i);
+  assert.match(html, /<link rel="canonical" href="https:\/\/crx1314\.github\.io\/onepage-resume\/">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/crx1314\.github\.io\/onepage-resume\/assets\/og-cover\.png">/);
   assert.doesNotMatch(html, /@import\s+url/i);
   assert.doesNotMatch(html, /\bfetch\s*\(/);
   assert.doesNotMatch(html, /XMLHttpRequest/);

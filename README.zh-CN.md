@@ -1,14 +1,31 @@
 # 一页简历 · OnePage Resume
 
+[![Tests](https://github.com/crx1314/onepage-resume/actions/workflows/test.yml/badge.svg)](https://github.com/crx1314/onepage-resume/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6f8fff.svg)](LICENSE)
+[![在线使用](https://img.shields.io/badge/%E2%96%B6_%E5%9C%A8%E7%BA%BF%E7%9B%B4%E6%8E%A5%E7%94%A8-Try_in_Browser-ff7a45)](https://crx1314.github.io/onepage-resume/)
+[![Single file](https://img.shields.io/badge/%E5%8D%95%E6%96%87%E4%BB%B6-HTML-131c2b)]()
+[![No watermark](https://img.shields.io/badge/%E5%AF%BC%E5%87%BA_PDF-%E6%97%A0%E6%B0%B4%E5%8D%B0-131c2b)]()
+
 **把经历写清楚，一页就够了。**
+
+[**▶ 立即在线使用（不登录、不付费、不上传）→**](https://crx1314.github.io/onepage-resume/) · [下载单文件 HTML](https://github.com/crx1314/onepage-resume/releases/latest) · [English](README.md)
+
+<img src="assets/demo.gif" width="880" alt="一页简历 OnePage Resume 演示：同一份内容切换经典、工程、现代模板，并切换强调色">
 
 一页简历是一个**单文件、零依赖、100% 离线**的 A4 简历排版与分页工具。左边把经历填成结构化内容，右边实时排出一张真实的 A4 校样：写长了自动分页，切模板不丢内容，改一个字立刻重排；点「打印 / 存为 PDF」走浏览器原生打印，成品没有水印、没有页脚广告、不用登录、不用开会员。
 
-<p>
-  <code>MIT License</code> · <code>单文件应用</code> · <code>零运行时依赖</code> · <code>无账号 / 无网络请求 / 无水印</code>
-</p>
+## 为什么不直接用付费简历模板站？
 
-![一页简历桌面工作台](assets/screenshot-desktop.png)
+| | 一页简历 OnePage Resume | 常见在线简历模板站 |
+| --- | --- | --- |
+| 价格 | 免费开源（MIT），没有 VIP 档 | 看模板免费，导出 PDF 往往要开会员 |
+| 水印 / 页脚广告 | 没有，干净 A4 | 某些免费导出会带水印或页脚 |
+| 个人信息 | 只留在你的浏览器，不上传、不注册 | 上传到网站 / 绑定账号 |
+| 一页排版 | 真实 A4 测量、页数徽章、自动分页 | 在 Word 或编辑器里手动挪 |
+| 模板 | 3 套克制的 ATS 友好单栏模板 | 多为花哨双栏，ATS 解析容易出错 |
+| 离线可用 | 一个 HTML 文件，离线照用 | 必须联网 |
+
+*第三方名称归其各自所有者；竞品功能与价格可能变化。如果你需要 `.docx` 交付、作品集式双栏设计或 LaTeX 级控制，请用对应的专业工具——一页简历刻意保持本地、轻量。*
 
 ## 适合人群
 
@@ -87,7 +104,11 @@ python3 -m http.server 8080
 
 ### 在线使用
 
-仓库启用 GitHub Pages 后可直接访问：<https://crx1314.github.io/onepage-resume/>。页面不会上传任何内容，打开后断网也能继续编辑和打印。
+直接打开 <https://crx1314.github.io/onepage-resume/> 即可，不用安装，也不会上传任何内容；页面加载完成后断网也能继续编辑和打印。
+
+### 下载单文件
+
+到 [Releases](https://github.com/crx1314/onepage-resume/releases/latest) 下载 `OnePage-Resume-v1.0.0.html`，双击打开就能用——就一个文件。
 
 ### 克隆到本地
 
@@ -285,8 +306,9 @@ pip install playwright
 python -m playwright install chromium
 python tests/e2e.py                   # 或 npm run test:e2e
 
-# 3. 重新生成 README 截图
-python tests/screenshots.py
+# 3. 重新生成 README 截图、演示 GIF 和社交封面（需要 Pillow）
+pip install pillow
+python tests/make_growth_assets.py
 ```
 
 端到端测试会在 Chromium 中真实操作编辑器，并用 `page.pdf()` 导出多页长简历，校验 PDF 页数与校样页数一致，同时检查打印媒体下只输出 A4 页面。Linux / CI 环境设置 `PLAYWRIGHT_USE_BUNDLED=1` 可直接使用 Playwright 自带的 Chromium；`.github/workflows/test.yml` 已按此配置 GitHub Actions。
@@ -296,7 +318,9 @@ python tests/screenshots.py
 ```text
 onepage-resume/
 ├── index.html              # 单文件应用（CSS + 分页核心 + 交互 + 打印样式全部内联）
-├── assets/                 # README 截图
+├── assets/                 # README 截图、demo.gif 与社交封面
+│   ├── demo.gif
+│   ├── og-cover.png
 │   ├── screenshot-desktop.png
 │   ├── screenshot-templates.png
 │   ├── screenshot-multipage.png
@@ -304,7 +328,9 @@ onepage-resume/
 ├── tests/
 │   ├── core.test.mjs       # 核心纯函数单元测试
 │   ├── e2e.py              # Chromium 端到端回归（含 PDF 页数校验）
-│   └── screenshots.py      # 重新生成截图
+│   ├── screenshots.py      # 重新生成截图
+│   └── make_growth_assets.py  # 重新生成 demo.gif + og-cover.png
+├── robots.txt / sitemap.xml
 ├── .github/                # Actions 工作流、Issue / PR 模板
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
@@ -341,6 +367,12 @@ onepage-resume/
 - 在共用电脑上使用后，请清理浏览器数据或点击「清空重写」；导出的 JSON 与 PDF 包含个人信息，请勿随意公开分享。
 
 如果你同意以上内容，欢迎使用、Fork 并参与改进。
+
+## 给个项目点个 Star
+
+如果一页简历帮你省下了一笔模板会员，或者让你放心地把手机号和照片留在本机，欢迎**点个 Star**，让更多求职者能搜到它；也可以把[在线地址](https://crx1314.github.io/onepage-resume/)发给还在被付费模板站卡住的朋友。
+
+[![GitHub stars](https://img.shields.io/github/stars/crx1314/onepage-resume?style=social)](https://github.com/crx1314/onepage-resume)
 
 ## License
 

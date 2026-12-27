@@ -1,16 +1,33 @@
 # OnePage Resume · 一页简历
 
+[![Tests](https://github.com/crx1314/onepage-resume/actions/workflows/test.yml/badge.svg)](https://github.com/crx1314/onepage-resume/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6f8fff.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/%E2%96%B6_Live_Demo-Try_in_Browser-ff7a45)](https://crx1314.github.io/onepage-resume/)
+[![Single file](https://img.shields.io/badge/single--file-HTML-131c2b)]()
+[![No watermark](https://img.shields.io/badge/export-PDF_no_watermark-131c2b)]()
+
 **Write it clearly. Fit it on one page.**
+
+[**▶ Try OnePage Resume online →**](https://crx1314.github.io/onepage-resume/) · [Download the standalone HTML](https://github.com/crx1314/onepage-resume/releases/latest) · [中文说明](README.zh-CN.md)
+
+<img src="assets/demo.gif" width="880" alt="OnePage Resume demo: switch between Classic, Grid and Modern templates and change accent colors on the same content">
 
 > **中文简介**：一页简历 OnePage Resume 是一个单文件、零依赖、100% 离线的 A4 简历排版与分页工具。左边填结构化内容，右边实时排出真实 A4 校样：自动分页、3 套 ATS 友好单栏模板、4 种强调色、3 档疏密、可选照片、JSON 备份；点「打印 / 存为 PDF」走浏览器原生打印，无水印、无页脚广告、不上传、不开会员。完整中文说明见 [README.zh-CN.md](README.zh-CN.md)。
 
 OnePage Resume is a **single-file, zero-dependency, 100% offline** A4 resume typesetter. Fill in structured content on the left; on the right a real A4 proof updates on every keystroke. Content flows onto extra pages automatically, switching templates never drops a word, and “Print / Save as PDF” uses your browser's native print pipeline — no watermark, no footer ads, no sign-up, and no paywall.
 
-<p>
-  <code>MIT License</code> · <code>Single-file app</code> · <code>Zero runtime dependencies</code> · <code>No account / No network requests / No watermark</code>
-</p>
+## Why not use a paid resume template site?
 
-![OnePage Resume desktop workspace](assets/screenshot-desktop.png)
+| | OnePage Resume | Typical online resume template site |
+| --- | --- | --- |
+| Price | Free and MIT-licensed, no VIP tier | Free to browse; often paywalled at PDF export |
+| Watermark / footer ads | None — clean A4 output | Some free exports add a watermark or footer |
+| Your personal data | Stays in your browser; no upload, no account | Uploaded to the site / tied to an account |
+| One-page fit | Real A4 measurement, live page badge, auto pagination | Manual nudging in Word or an editor |
+| Templates | 3 restrained, ATS-friendly single-column designs | Often two-column “designer” layouts that ATS reads poorly |
+| Offline | Works offline as one HTML file | Needs a network connection |
+
+*Third-party names are trademarks of their owners; competitor features and pricing can change. If you need `.docx` output, a creative two-column portfolio layout, or LaTeX-level control, use a dedicated tool — OnePage Resume deliberately stays small and local.*
 
 ## Who is it for
 
@@ -89,7 +106,11 @@ python3 -m http.server 8080
 
 ### Use it online
 
-Once GitHub Pages is enabled for this repository, the app is available at <https://crx1314.github.io/onepage-resume/>. Nothing is uploaded, and it keeps working offline after loading.
+Open <https://crx1314.github.io/onepage-resume/> — nothing to install, and nothing is uploaded. After loading it keeps working offline.
+
+### Download the standalone HTML
+
+Grab `OnePage-Resume-v1.0.0.html` from [Releases](https://github.com/crx1314/onepage-resume/releases/latest), double-click it, and start editing. One file, no install.
 
 ### Clone locally
 
@@ -287,8 +308,9 @@ pip install playwright
 python -m playwright install chromium
 python tests/e2e.py                   # or npm run test:e2e
 
-# 3. Regenerate README screenshots
-python tests/screenshots.py
+# 3. Regenerate README screenshots, demo GIF and social preview (needs Pillow)
+pip install pillow
+python tests/make_growth_assets.py
 ```
 
 The end-to-end suite drives the editor in Chromium, imports a long multi-page resume, calls `page.pdf()`, and asserts that the exported PDF page count equals the proof page count while print media hides everything except the A4 pages. On Linux / CI set `PLAYWRIGHT_USE_BUNDLED=1` to launch Playwright's bundled Chromium directly; `.github/workflows/test.yml` already does this for GitHub Actions.
@@ -298,7 +320,9 @@ The end-to-end suite drives the editor in Chromium, imports a long multi-page re
 ```text
 onepage-resume/
 ├── index.html              # single-file app (CSS + pagination core + UI + print styles inline)
-├── assets/                 # README screenshots
+├── assets/                 # README screenshots, demo.gif & social cover
+│   ├── demo.gif
+│   ├── og-cover.png
 │   ├── screenshot-desktop.png
 │   ├── screenshot-templates.png
 │   ├── screenshot-multipage.png
@@ -306,7 +330,9 @@ onepage-resume/
 ├── tests/
 │   ├── core.test.mjs       # pure-function unit tests
 │   ├── e2e.py              # Chromium end-to-end regression (includes PDF page-count check)
-│   └── screenshots.py      # regenerate README images
+│   ├── screenshots.py      # regenerate README screenshots
+│   └── make_growth_assets.py  # regenerate demo.gif + og-cover.png
+├── robots.txt / sitemap.xml
 ├── .github/                # Actions workflow, issue / PR templates
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
@@ -341,6 +367,12 @@ This tool is provided “AS IS”, without warranty of any kind, express or impl
 - Templates, pagination, and print output depend on your browser, operating system, installed fonts, zoom level, and print settings, and may differ from screenshots. **Inspect every page of the exported PDF on the same device before submitting** to confirm nothing is clipped, misaligned, missing, or carrying extra headers/footers.
 - Content is autosaved only in the current browser's `localStorage`, with no cloud backup or version history. Clearing browser data, switching devices, private browsing, or a browser failure can lose content. Export and safeguard JSON backups regularly. The authors and contributors are not liable for data loss, resume disclosure, malformed exports, missed opportunities, or any direct, indirect, incidental, or consequential damages.
 - After using a shared computer, clear the browser data or click “清空重写”; exported JSON and PDF files contain personal information and should not be shared publicly.
+
+## Star OnePage Resume
+
+If this tool saved you a resume-site subscription or an upload of your phone number and photo, **give it a star** so more job seekers can find it — and share the [live link](https://crx1314.github.io/onepage-resume/) with someone who is still fighting a paywalled template site.
+
+[![GitHub stars](https://img.shields.io/github/stars/crx1314/onepage-resume?style=social)](https://github.com/crx1314/onepage-resume)
 
 ## License
 
